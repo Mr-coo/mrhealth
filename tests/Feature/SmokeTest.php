@@ -2,7 +2,7 @@
 
 it('boots and serves the login redirect', function () {
     $this->get('/')->assertRedirect('/login');
-})->todo();
+});
 
 it('reads integration modes from config', function () {
     expect(config('bpjs.mode'))->toBe('mock');

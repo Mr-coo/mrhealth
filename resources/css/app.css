@@ -1,11 +1,154 @@
 @import 'tailwindcss';
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Palette: one deep teal-green core, warm off-white neutrals, amber reserved for
+ * attention states (failed sync, unbalanced journal, BPJS pending). Red exists only
+ * for destructive actions and validation errors.
+ */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+
+    --color-brand-50: #eef8f6;
+    --color-brand-100: #d2eeea;
+    --color-brand-200: #a3ddd6;
+    --color-brand-300: #74cfc5;
+    --color-brand-400: #5fc0b6;
+    --color-brand-500: #1f8c82;
+    --color-brand-600: #0f5b55;
+    --color-brand-700: #0c4a45;
+    --color-brand-800: #0a3b37;
+    --color-brand-900: #072b28;
+
+    --color-paper: #faf8f4;
+    --color-ink: #1f2421;
+    --color-attention: #b45309;
+    --color-attention-fill: #fef3c7;
+}
+
+/* Semantic tokens. Components use these so light and dark share one set of classes. */
+:root {
+    color-scheme: light;
+    --surface: #faf8f4;
+    --raised: #ffffff;
+    --sunken: #f1eee6;
+    --fg: #1f2421;
+    --muted: #5a625e;
+    --line: #ddd8cd;
+    --primary: #0f5b55;
+    --primary-hover: #0c4a45;
+    --on-primary: #ffffff;
+    --link: #0f5b55;
+    --tint: #d2eeea;
+    --on-tint: #0c4a45;
+    --warn-text: #92400e;
+    --warn-fill: #fef3c7;
+    --danger: #b91c1c;
+    --danger-hover: #991b1b;
+    --on-danger: #ffffff;
+}
+
+.dark {
+    color-scheme: dark;
+    --surface: #121715;
+    --raised: #1a211f;
+    --sunken: #0e1311;
+    --fg: #ecefed;
+    --muted: #a3aea9;
+    --line: #34403b;
+    --primary: #5fc0b6;
+    --primary-hover: #74cfc5;
+    --on-primary: #0b1513;
+    --link: #74cfc5;
+    --tint: #0f3b37;
+    --on-tint: #9fe0d8;
+    --warn-text: #fcd34d;
+    --warn-fill: #3a2a0a;
+    --danger: #f87171;
+    --danger-hover: #fca5a5;
+    --on-danger: #1a0a0a;
+}
+
+@theme inline {
+    --color-surface: var(--surface);
+    --color-raised: var(--raised);
+    --color-sunken: var(--sunken);
+    --color-fg: var(--fg);
+    --color-muted: var(--muted);
+    --color-line: var(--line);
+    --color-primary: var(--primary);
+    --color-primary-hover: var(--primary-hover);
+    --color-on-primary: var(--on-primary);
+    --color-link: var(--link);
+    --color-tint: var(--tint);
+    --color-on-tint: var(--on-tint);
+    --color-warn-text: var(--warn-text);
+    --color-warn-fill: var(--warn-fill);
+    --color-danger: var(--danger);
+    --color-danger-hover: var(--danger-hover);
+    --color-on-danger: var(--on-danger);
+}
+
+@layer base {
+    html {
+        background-color: var(--surface);
+        color: var(--fg);
+        font-family: var(--font-sans);
+    }
+
+    body {
+        min-height: 100vh;
+    }
+
+    table {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .tabular {
+        font-variant-numeric: tabular-nums;
+    }
+
+    a[href],
+    button:not(:disabled),
+    summary,
+    select:not(:disabled),
+    label[for],
+    [role='button']:not([aria-disabled='true']) {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled,
+    input:disabled,
+    textarea:disabled,
+    [aria-disabled='true'] {
+        cursor: not-allowed;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-brand-600);
+        outline-offset: 2px;
+    }
+
+    .dark :focus-visible {
+        outline-color: var(--color-brand-300);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            transition-duration: 0.01ms !important;
+            animation-duration: 0.01ms !important;
+        }
+    }
 }
