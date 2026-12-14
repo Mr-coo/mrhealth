@@ -43,3 +43,12 @@ it('generates patient fixtures that avoid mock failure paths', function () {
             ->and($p->no_bpjs)->toMatch('/^000\d{9}[0-8]$/');
     }
 });
+
+it('icd10 search finds both HIV categories with WHO titles', function () {
+    $this->seed(Icd10Seeder::class);
+
+    expect(Icd10::search('B2')->pluck('name', 'code')->all())->toMatchArray([
+        'B20' => 'Human immunodeficiency virus [HIV] disease resulting in infectious and parasitic diseases',
+        'B24' => 'Unspecified human immunodeficiency virus [HIV] disease',
+    ]);
+});
