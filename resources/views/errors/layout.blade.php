@@ -14,5 +14,6 @@
         <x-ui.button :href="url('/')">Kembali ke beranda</x-ui.button>
     </div>
 </main>
+<footer class="mx-auto w-full max-w-md border-t border-line px-4 py-4 text-sm text-muted">MrHealth</footer>
 </body>
 </html>

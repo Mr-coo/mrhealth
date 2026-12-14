@@ -99,3 +99,20 @@ it('counts on the kasir dashboard what the cashier queue lists as waiting', func
         ->assertSee('Menunggu pembayaran')
         ->assertSee('1 kunjungan');
 });
+
+// Delivery gate: footer landmark
+it('has a footer landmark on the app layout, the guest layout and error pages', function () {
+    config(['bpjs.mode' => 'mock', 'satusehat.mode' => 'sandbox']);
+
+    $this->actingAs(billingUser('admin'))->get('/dashboard')
+        ->assertSee('<footer', false)->assertSee('BPJS mode mock')->assertSee('SatuSehat mode sandbox');
+
+    auth()->logout();
+    $this->get('/login')->assertSee('<footer', false);
+    $this->get('/tidak-ada-halaman')->assertNotFound()->assertSee('<footer', false);
+});
+
+it('shows a pointer cursor on labels that wrap a checkbox or radio', function () {
+    expect(file_get_contents(resource_path('css/app.css')))->toContain("label:has(> input[type='checkbox'])")
+        ->toContain("label:has(> input[type='radio'])");
+});

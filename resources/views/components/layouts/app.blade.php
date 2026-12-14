@@ -59,6 +59,7 @@
         <main id="konten" class="px-4 py-6 md:px-8">
             {{ $slot }}
         </main>
+        @include('partials.footer')
     </div>
 </div>
 @livewireScripts

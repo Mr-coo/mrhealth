@@ -130,6 +130,8 @@
     summary,
     select:not(:disabled),
     label[for],
+    label:has(> input[type='checkbox']),
+    label:has(> input[type='radio']),
     [role='button']:not([aria-disabled='true']) {
         cursor: pointer;
     }

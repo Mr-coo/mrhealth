@@ -13,6 +13,7 @@
 <main id="konten" class="mx-auto w-full max-w-sm px-4 py-10">
     {{ $slot }}
 </main>
+@include('partials.footer')
 @livewireScripts
 </body>
 </html>
