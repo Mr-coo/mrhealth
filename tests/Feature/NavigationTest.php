@@ -40,3 +40,10 @@ it('renders the sidebar from the navigation list', function () {
         ->assertSee('Dasbor')
         ->assertSee('aria-label="Navigasi utama"', false);
 });
+
+it('shows Antrean to admin, pendaftaran, dokter and perawat but not kasir', function () {
+    foreach (['admin', 'pendaftaran', 'dokter', 'perawat'] as $role) {
+        expect(array_column(Navigation::itemsFor(userWithRole($role)), 'label'))->toContain('Antrean');
+    }
+    expect(array_column(Navigation::itemsFor(userWithRole('kasir')), 'label'))->toBe(['Dasbor']);
+});

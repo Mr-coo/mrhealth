@@ -101,3 +101,63 @@ it('nav shows Pendaftaran for pendaftaran but not kasir', function () {
 
     expect($labels($p))->toContain('Pendaftaran')->and($labels($k))->not->toContain('Pendaftaran');
 });
+
+it('kasir gets 403 on the queue route', function () {
+    loginAsRole('kasir');
+    $this->get(route('registration.queue'))->assertForbidden();
+});
+
+it('shows the doctor-not-in-poli error under the doctor field', function () {
+    loginAsRole('pendaftaran');
+    $poli = Poli::factory()->create();
+    $foreign = Practitioner::factory()->create();
+
+    Livewire::test(Create::class)
+        ->call('selectPatient', Patient::factory()->create()->id)
+        ->set('poli_id', $poli->id)->set('practitioner_id', $foreign->id)
+        ->call('register')
+        ->assertHasErrors('practitioner_id')
+        ->assertSee('Dokter tidak bertugas di poli ini.');
+});
+
+it('shows the missing bpjs number error under the payer field', function () {
+    loginAsRole('pendaftaran');
+    $poli = Poli::factory()->create();
+    $doc = Practitioner::factory()->create(['poli_id' => $poli->id]);
+
+    Livewire::test(Create::class)
+        ->call('selectPatient', Patient::factory()->create(['no_bpjs' => null])->id)
+        ->set('poli_id', $poli->id)->set('practitioner_id', $doc->id)
+        ->set('payer', 'bpjs')->set('no_rujukan', 'RJK-1')
+        ->call('register')
+        ->assertHasErrors('payer')
+        ->assertSee('Pasien belum memiliki nomor BPJS.');
+});
+
+it('shows the retry-exhausted error on the screen instead of a 500', function () {
+    loginAsRole('pendaftaran');
+    $poli = Poli::factory()->create();
+    $doc = Practitioner::factory()->create(['poli_id' => $poli->id]);
+    Visit::creating(function () {
+        throw new \Illuminate\Database\UniqueConstraintViolationException('sqlite', 'insert', [], new \Exception('UNIQUE'));
+    });
+
+    Livewire::test(Create::class)
+        ->call('selectPatient', Patient::factory()->create()->id)
+        ->set('poli_id', $poli->id)->set('practitioner_id', $doc->id)
+        ->call('register')
+        ->assertHasErrors('patient_id')
+        ->assertSee('Nomor antrean sedang dipakai, coba daftar lagi.');
+});
+
+it('links to the queue after a successful registration', function () {
+    loginAsRole('pendaftaran');
+    $poli = Poli::factory()->create(['code' => 'INT']);
+    $doc = Practitioner::factory()->create(['poli_id' => $poli->id]);
+
+    Livewire::test(Create::class)
+        ->call('selectPatient', Patient::factory()->create()->id)
+        ->set('poli_id', $poli->id)->set('practitioner_id', $doc->id)
+        ->call('register')
+        ->assertSee(route('registration.queue'));
+});

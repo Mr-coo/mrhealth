@@ -5,6 +5,7 @@
         <div role="status" class="mb-4 max-w-2xl rounded-md border border-line bg-tint p-4 text-on-tint">
             <p class="text-sm">Pasien terdaftar. Nomor antrean:</p>
             <p class="text-2xl font-semibold tabular-nums">{{ $registeredCode }}</p>
+            <a href="{{ route('registration.queue') }}" class="mt-2 inline-block text-sm font-medium underline">Lihat antrean hari ini</a>
         </div>
     @endif
 
@@ -43,8 +44,8 @@
                             @endif
                         </div>
                     @endif
-                    @error('patient_id') <p class="mt-1 text-sm font-medium text-danger">{{ $message }}</p> @enderror
                 @endif
+                @error('patient_id') <p class="mt-1 text-sm font-medium text-danger">{{ $message }}</p> @enderror
                 @error('patient') <p class="mt-1 text-sm font-medium text-danger">{{ $message }}</p> @enderror
             </div>
 

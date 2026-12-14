@@ -45,7 +45,11 @@ class RegisterVisit
         try {
             return $this->create($patient, $poli, $practitioner, $payer, $by, $noRujukan);
         } catch (UniqueConstraintViolationException) {
-            return $this->create($patient, $poli, $practitioner, $payer, $by, $noRujukan);
+            try {
+                return $this->create($patient, $poli, $practitioner, $payer, $by, $noRujukan);
+            } catch (UniqueConstraintViolationException) {
+                throw ValidationException::withMessages(['patient_id' => 'Nomor antrean sedang dipakai, coba daftar lagi.']);
+            }
         }
     }
 

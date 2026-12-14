@@ -74,13 +74,13 @@ it('retries once when the insert hits a unique violation', function () {
     expect($visit->queue_code)->toBe('INT-001')->and($calls)->toBe(2)->and(Visit::count())->toBe(1);
 });
 
-it('does not retry more than once', function () {
+it('turns a unique violation that survives the retry into a validation error', function () {
     Visit::creating(function () {
         throw new UniqueConstraintViolationException('sqlite', 'insert into visits', [], new Exception('UNIQUE constraint failed'));
     });
 
     expect(fn () => registerVisitFor(Patient::factory()->create(), $this->int, $this->intDoc))
-        ->toThrow(UniqueConstraintViolationException::class);
+        ->toThrow(ValidationException::class, 'Nomor antrean sedang dipakai');
 });
 
 it('a patient cannot be registered twice to the same poli on the same day while a visit is active', function () {
