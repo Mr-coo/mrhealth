@@ -114,6 +114,7 @@ it('shows each role only the sections it can open', function () {
     $low = Medicine::factory()->create(['stock' => 1, 'min_stock' => 5]);
     $rx->items()->create(['medicine_id' => $low->id, 'quantity' => 1, 'dose' => '3 x 1', 'unit_price' => 1000, 'unit_cost' => 500]);
     Visit::factory()->create();
+    Visit::factory()->create(['status' => VisitStatus::SelesaiPeriksa]); // waits at the cashier
 
     $kasir = dash('kasir');
     $kasir->assertSeeHtml('href="'.route('cashier.queue').'"')
@@ -145,7 +146,7 @@ it('counts open invoices today, pending prescriptions and low stock from the dat
     Medicine::factory()->create(['stock' => 50, 'min_stock' => 10]);
     $rx->items()->create(['medicine_id' => $medicine->id, 'quantity' => 1, 'dose' => '3 x 1', 'unit_price' => 1000, 'unit_cost' => 500]);
 
-    dash('kasir')->assertViewHas('openInvoices', 2);
+    dash('kasir')->assertViewHas('waitingPayment', 1);
     dash('farmasi')->assertViewHas('pendingPrescriptions', 1)->assertViewHas('lowStock', 1);
 });
 
@@ -168,7 +169,7 @@ it('fresh database shows empty states, not zeros dressed as data', function () {
     dash('admin')->assertSee('Belum ada pendapatan bulan ini')
         ->assertSee('Belum ada diagnosis bulan ini')
         ->assertSee('Tidak ada sinkronisasi gagal');
-    dash('kasir')->assertSee('Tidak ada tagihan belum dibayar');
+    dash('kasir')->assertSee('Tidak ada kunjungan menunggu pembayaran');
     dash('farmasi')->assertSee('Tidak ada resep menunggu')->assertSee('Tidak ada obat di bawah stok minimum');
     dash('dokter')->assertSee('Tidak ada pasien menunggu');
 });

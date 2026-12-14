@@ -13,7 +13,7 @@
 
         <x-ui.button type="submit" class="w-full" wire:loading.attr="disabled" wire:target="login">
             <span wire:loading.remove wire:target="login">Masuk</span>
-            <span wire:loading wire:target="login">Memproses</span>
+            <span wire:loading wire:target="login" hidden>Memproses</span>
         </x-ui.button>
     </form>
 </div>

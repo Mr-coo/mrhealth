@@ -6,7 +6,6 @@ use App\Accounting\Reports\LedgerReports;
 use App\Enums\SyncStatus;
 use App\Enums\VisitStatus;
 use App\Models\Diagnosis;
-use App\Models\Invoice;
 use App\Models\Medicine;
 use App\Models\Practitioner;
 use App\Models\Prescription;
@@ -29,7 +28,7 @@ class Dashboard extends Component
             'queue' => [],
             // Role sections stay null for roles that do not see them, so an empty result (0) is distinguishable.
             'failedSyncs' => null, 'revenue' => null, 'diagnoses' => null,
-            'openInvoices' => null, 'pendingPrescriptions' => null, 'lowStock' => null, 'worklist' => null,
+            'waitingPayment' => null, 'pendingPrescriptions' => null, 'lowStock' => null, 'worklist' => null,
             'canOpenQueue' => $user->hasAnyRole(['admin', 'pendaftaran', 'dokter', 'perawat']),
         ];
 
@@ -47,7 +46,8 @@ class Dashboard extends Component
             }
 
             if ($user->hasRole('kasir')) {
-                $data['openInvoices'] = Invoice::where('status', 'open')->count();
+                // Same list as the cashier queue's "Menunggu pembayaran".
+                $data['waitingPayment'] = Visit::where('status', VisitStatus::SelesaiPeriksa->value)->count();
             }
 
             if ($user->hasRole('farmasi')) {

@@ -27,7 +27,7 @@
                 <div class="mt-4">
                     <x-ui.button variant="secondary" wire:click="{{ $s['test'] }}" wire:loading.attr="disabled" wire:target="{{ $s['test'] }}">
                         <span wire:loading.remove wire:target="{{ $s['test'] }}">Uji koneksi</span>
-                        <span wire:loading wire:target="{{ $s['test'] }}">Menguji</span>
+                        <span wire:loading wire:target="{{ $s['test'] }}" hidden>Menguji</span>
                     </x-ui.button>
                 </div>
 

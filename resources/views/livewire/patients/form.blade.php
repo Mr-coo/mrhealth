@@ -8,7 +8,7 @@
             <div class="mt-2">
                 <x-ui.button variant="secondary" wire:click="lookupIhs" wire:loading.attr="disabled" wire:target="lookupIhs">
                     <span wire:loading.remove wire:target="lookupIhs">Cari IHS</span>
-                    <span wire:loading wire:target="lookupIhs">Mencari</span>
+                    <span wire:loading wire:target="lookupIhs" hidden>Mencari</span>
                 </x-ui.button>
                 @if ($ihsStatus)
                     <p role="status" class="mt-2 text-sm text-fg">{{ $ihsStatus }}</p>
@@ -33,7 +33,7 @@
         <div class="flex flex-wrap gap-2">
             <x-ui.button type="submit" wire:loading.attr="disabled" wire:target="save">
                 <span wire:loading.remove wire:target="save">Simpan</span>
-                <span wire:loading wire:target="save">Menyimpan</span>
+                <span wire:loading wire:target="save" hidden>Menyimpan</span>
             </x-ui.button>
             <x-ui.button variant="secondary" :href="$patient ? route('patients.show', $patient) : route('patients.index')">Batal</x-ui.button>
         </div>

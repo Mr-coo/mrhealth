@@ -32,7 +32,7 @@
                             <x-ui.button wire:click="openInvoice({{ $visit->id }})" wire:loading.attr="disabled" wire:target="openInvoice({{ $visit->id }})"
                                          :aria-label="($visit->invoice ? 'Buka' : 'Buat').' tagihan '.$visit->patient->name">
                                 <span wire:loading.remove wire:target="openInvoice({{ $visit->id }})">{{ $visit->invoice ? 'Buka tagihan' : 'Buat tagihan' }}</span>
-                                <span wire:loading wire:target="openInvoice({{ $visit->id }})">Memproses</span>
+                                <span wire:loading wire:target="openInvoice({{ $visit->id }})" hidden>Memproses</span>
                             </x-ui.button>
                         </td>
                     </tr>

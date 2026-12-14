@@ -18,7 +18,7 @@
             <div class="mt-2">
                 <x-ui.button variant="secondary" wire:click="lookupIhs" wire:loading.attr="disabled" wire:target="lookupIhs">
                     <span wire:loading.remove wire:target="lookupIhs">Cari IHS</span>
-                    <span wire:loading wire:target="lookupIhs">Mencari</span>
+                    <span wire:loading wire:target="lookupIhs" hidden>Mencari</span>
                 </x-ui.button>
                 @if ($ihsStatus)
                     <p role="status" class="mt-2 text-sm text-fg">{{ $ihsStatus }}</p>

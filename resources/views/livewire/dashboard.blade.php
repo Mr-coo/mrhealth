@@ -1,6 +1,6 @@
 @php
     $money = fn (int $n) => 'Rp '.number_format($n, 0, ',', '.');
-    $link = 'font-medium text-primary underline underline-offset-2';
+    $link = 'inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-2';
 @endphp
 <div>
     <x-ui.page-header title="Dasbor" :description="'Ringkasan hari ini, '.now()->translatedFormat('l, j F Y').'.'" />
@@ -45,7 +45,7 @@
             @endif
         </section>
 
-        @if ($failedSyncs !== null || $revenue !== null || $openInvoices !== null || $pendingPrescriptions !== null || $worklist !== null)
+        @if ($failedSyncs !== null || $revenue !== null || $waitingPayment !== null || $pendingPrescriptions !== null || $worklist !== null)
             <section aria-labelledby="todo-title" class="mb-8">
                 <h2 id="todo-title" class="mb-3 text-lg font-semibold">Perlu ditindaklanjuti</h2>
                 <dl class="divide-y divide-line rounded-md border border-line bg-raised text-sm">
@@ -58,12 +58,12 @@
                             </dd>
                         </div>
                     @endif
-                    @if ($openInvoices !== null)
+                    @if ($waitingPayment !== null)
                         <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-                            <dt>Tagihan belum dibayar</dt>
+                            <dt>Menunggu pembayaran</dt>
                             <dd>
-                                @if ($openInvoices === 0) <span class="text-muted">Tidak ada tagihan belum dibayar</span>
-                                @else <a href="{{ route('cashier.queue') }}" class="{{ $link }}">{{ $openInvoices }} tagihan</a> @endif
+                                @if ($waitingPayment === 0) <span class="text-muted">Tidak ada kunjungan menunggu pembayaran</span>
+                                @else <a href="{{ route('cashier.queue') }}" class="{{ $link }}">{{ $waitingPayment }} kunjungan</a> @endif
                             </dd>
                         </div>
                     @endif

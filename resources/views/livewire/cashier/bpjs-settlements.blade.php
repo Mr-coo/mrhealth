@@ -39,7 +39,7 @@
         </div>
         <x-ui.button type="submit" wire:loading.attr="disabled" wire:target="settle">
             <span wire:loading.remove wire:target="settle">Simpan pelunasan</span>
-            <span wire:loading wire:target="settle">Menyimpan</span>
+            <span wire:loading wire:target="settle" hidden>Menyimpan</span>
         </x-ui.button>
     </form>
 
