@@ -168,6 +168,13 @@ class EncounterBundleBuilder
             $medicationUrn = $this->urn();
             $this->add($medicationUrn, [
                 'resourceType' => 'Medication',
+                'meta' => ['profile' => ['https://fhir.kemkes.go.id/r4/StructureDefinition/Medication']],
+                // Local identity of this prescription line, scoped to the organization.
+                'identifier' => [[
+                    'system' => 'http://sys-ids.kemkes.go.id/medication/'.$org,
+                    'use' => 'official',
+                    'value' => $visit->booking_code.'-'.$item->id,
+                ]],
                 'code' => ['coding' => [['system' => self::KFA, 'code' => $medicine->kfa_code, 'display' => $medicine->name]]],
                 'status' => 'active',
                 // SatuSehat's Medication profile requires the type; NC = non-compound (a ready-made product).

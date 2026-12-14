@@ -27,7 +27,8 @@ class FhirClient
 
     private function send(string $method, string $path, array $query = [], ?array $body = null, bool $retried = false): array
     {
-        $url = $this->baseUrl('fhir').'/'.ltrim($path, '/');
+        // An empty path (or "/") is the FHIR base itself, without a trailing slash.
+        $url = rtrim($this->baseUrl('fhir').'/'.ltrim($path, '/'), '/');
         if ($query !== []) {
             $url .= '?'.http_build_query($query);
         }

@@ -441,7 +441,7 @@ it('patient form looks up the ihs number by nik and saves it', function () {
     Livewire::test(PatientForm::class, ['patient' => $patient])
         ->call('lookupIhs')
         ->assertSet('ihs_number', app(IhsLookup::class)->patientByNik('9901020304050607'))
-        ->assertSee('Nomor IHS ditemukan')
+        ->assertSee('Nomor IHS ditemukan. Klik Simpan untuk menyimpan perubahan.')
         ->call('save');
 
     expect($patient->fresh()->ihs_number)->toMatch('/^P\d{11}$/');
@@ -482,4 +482,98 @@ it('rejects ihs lookups from roles without access', function () {
     $master->call('lookupIhs')->assertForbidden();
 
     expect(IntegrationLog::count())->toBe(0);
+});
+
+// --- R37 fixes before the sandbox run ---
+
+/** A mock server that rewrites the bundle answer, to imitate the real server's shapes. */
+function ssRewritingResponder(callable $rewrite): SatuSehatMockResponder
+{
+    return new class($rewrite) extends SatuSehatMockResponder
+    {
+        public function __construct(private $rewrite) {}
+
+        public function respond(RequestInterface $request): ResponseInterface
+        {
+            $response = parent::respond($request);
+            if ($request->getMethod() !== 'POST' || str_contains($request->getUri()->getPath(), 'accesstoken')) {
+                return $response;
+            }
+            $body = json_decode((string) $response->getBody(), true);
+            $body['entry'] = ($this->rewrite)($body['entry']);
+
+            return new GuzzleHttp\Psr7\Response($response->getStatusCode(), ['Content-Type' => 'application/json'], json_encode($body));
+        }
+    };
+}
+
+it('posts the bundle to the fhir base url without a trailing slash', function () {
+    SyncVisitToSatuSehat::dispatchSync(ssVisit());
+
+    $post = IntegrationLog::where('method', 'POST')->where('url', 'not like', '%accesstoken%')->sole();
+    expect($post->url)->toEndWith('/mock/satusehat/fhir-r4/v1');
+});
+
+it('gives each medication the kemkes profile and an official identifier', function () {
+    $visit = ssVisit(['ihs_number' => 'P02478375538']);
+    $visit->practitioner->update(['ihs_number' => 'N10000001']);
+    config(['satusehat.organization_id' => '100000001']);
+
+    $medications = ssEntries(app(EncounterBundleBuilder::class)->build($visit), 'Medication');
+    $items = $visit->prescription->items()->orderBy('id')->get();
+
+    expect($medications)->toHaveCount(2);
+    foreach ($medications as $i => $entry) {
+        expect($entry['resource']['meta']['profile'])->toBe(['https://fhir.kemkes.go.id/r4/StructureDefinition/Medication'])
+            ->and($entry['resource']['identifier'])->toBe([[
+                'system' => 'http://sys-ids.kemkes.go.id/medication/100000001',
+                'use' => 'official',
+                'value' => 'MRH20261214INT001-'.$items[$i]->id,
+            ]]);
+    }
+});
+
+it('records a failed bundle row when the queue gives up on a visit that has no rows', function () {
+    $visit = ssVisit();
+
+    (new SyncVisitToSatuSehat($visit))->failed(new ConnectionException('Connection timed out'));
+
+    $row = SatuSehatSync::where('visit_id', $visit->id)->sole();
+    expect($row->resource_type)->toBe('Bundle')
+        ->and($row->local_ref)->toBeNull()
+        ->and($row->status)->toBe(SyncStatus::Failed)
+        ->and($row->response)->toContain('Connection timed out');
+});
+
+it('prefers resourceID and parses absolute or relative locations for the remote id', function () {
+    app()->instance(SatuSehatMockResponder::class, ssRewritingResponder(function (array $entries) {
+        $entries[0]['response']['resourceID'] = 'res-id-from-server';
+        $entries[1]['response']['location'] = 'https://api-satusehat-stg.dto.kemkes.go.id/fhir-r4/v1/Condition/abc-123/_history/1';
+        $entries[2]['response']['location'] = 'Observation/rel-456/_history/2';
+
+        return $entries;
+    }));
+    $visit = ssVisit();
+
+    SyncVisitToSatuSehat::dispatchSync($visit);
+
+    $rows = SatuSehatSync::where('visit_id', $visit->id)->orderBy('id')->get();
+    expect($rows[0]->remote_id)->toBe('res-id-from-server')
+        ->and($rows[1]->remote_id)->toBe('abc-123')
+        ->and($rows[2]->remote_id)->toBe('rel-456')
+        ->and($rows->pluck('status')->unique()->all())->toBe([SyncStatus::Success]);
+});
+
+it('refuses to post and records a clear failure when the organization id is blank', function () {
+    config(['satusehat.organization_id' => '']);
+    $visit = ssVisit();
+
+    SyncVisitToSatuSehat::dispatchSync($visit);
+
+    $row = SatuSehatSync::where('visit_id', $visit->id)->sole();
+    expect($row->resource_type)->toBe('Bundle')
+        ->and($row->local_ref)->toBeNull()
+        ->and($row->status)->toBe(SyncStatus::Failed)
+        ->and($row->response)->toBe('ID organisasi SatuSehat belum diatur')
+        ->and(IntegrationLog::count())->toBe(0);
 });

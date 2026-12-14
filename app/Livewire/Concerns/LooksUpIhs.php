@@ -35,7 +35,7 @@ trait LooksUpIhs
             return null;
         }
 
-        $this->ihsStatus = 'Nomor IHS ditemukan. Simpan untuk menyimpannya.';
+        $this->ihsStatus = 'Nomor IHS ditemukan. Klik Simpan untuk menyimpan perubahan.';
 
         return $ihs;
     }

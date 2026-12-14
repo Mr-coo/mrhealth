@@ -46,6 +46,13 @@ class SyncVisitToSatuSehat implements ShouldQueue
         $attempt = (int) $this->rows()->max('attempts') + 1;
         $bundle = null;
 
+        // Without an organization id the Medication identifiers and the server reject the bundle: say so, send nothing.
+        if (blank(config('satusehat.organization_id'))) {
+            $this->replaceRows([['resource_type' => 'Bundle', 'status' => SyncStatus::Failed, 'response' => 'ID organisasi SatuSehat belum diatur', 'attempts' => $attempt]]);
+
+            return;
+        }
+
         try {
             $missing = $this->ensureIhsNumbers($visit, $ihs);
             if ($missing !== null) {
@@ -79,10 +86,16 @@ class SyncVisitToSatuSehat implements ShouldQueue
     /** Called by the queue after the last retry of a network failure. */
     public function failed(?Throwable $e): void
     {
-        $this->rows()->where('status', SyncStatus::Pending)->update([
-            'status' => SyncStatus::Failed,
-            'response' => 'SatuSehat tidak dapat dihubungi: '.$e?->getMessage(),
-        ]);
+        $message = 'SatuSehat tidak dapat dihubungi: '.$e?->getMessage();
+
+        // The failure happened before any row was written (for example the IHS lookup): keep one visible row.
+        if (! $this->rows()->exists()) {
+            SatuSehatSync::create(['visit_id' => $this->visit->id, 'resource_type' => 'Bundle', 'local_ref' => null, 'status' => SyncStatus::Failed, 'response' => $message]);
+
+            return;
+        }
+
+        $this->rows()->where('status', SyncStatus::Pending)->update(['status' => SyncStatus::Failed, 'response' => $message]);
     }
 
     /** Fill missing IHS numbers by NIK and keep them. Returns the reason when one cannot be found. */
@@ -114,9 +127,12 @@ class SyncVisitToSatuSehat implements ShouldQueue
 
         foreach ($rows as $i => $row) {
             $answer = $response['entry'][$i]['response'] ?? null;
-            $location = (string) ($answer['location'] ?? '');
-            // location is "<Type>/<id>/_history/<version>".
-            $remoteId = explode('/', $location)[1] ?? null;
+            // Prefer the explicit resourceID. Otherwise read the id out of location, which is
+            // "<Type>/<id>/_history/<version>" and may be a relative or an absolute URL.
+            $remoteId = $answer['resourceID'] ?? null;
+            if (blank($remoteId) && preg_match('#([A-Za-z]+)/([^/]+)/_history/#', (string) ($answer['location'] ?? ''), $m)) {
+                $remoteId = $m[2];
+            }
             $ok = str_starts_with((string) ($answer['status'] ?? ''), '2') && filled($remoteId);
 
             $row->update([
