@@ -101,10 +101,10 @@ class Create extends Component
         }
 
         $this->eligibility = [
-            'nama' => $peserta['nama'],
-            'kelas' => $peserta['hakKelas']['keterangan'],
-            'status' => $peserta['statusPeserta']['keterangan'],
-            'kartu' => $peserta['noKartu'],
+            'nama' => $peserta['nama'] ?? '-',
+            'kelas' => $peserta['hakKelas']['keterangan'] ?? '-',
+            'status' => $peserta['statusPeserta']['keterangan'] ?? '-',
+            'kartu' => $peserta['noKartu'] ?? '-',
         ];
     }
 

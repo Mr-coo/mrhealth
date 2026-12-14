@@ -242,3 +242,82 @@ it('an antrean failure after SEP creation does not lose the SEP', function () {
     expect($visit->no_sep)->not->toBeEmpty()
         ->and(IntegrationLog::where('url', 'like', '%antrean/add')->where('ok', false)->exists())->toBeTrue();
 });
+
+it('a successful cancel keeps the SEP number and records when it was deleted', function () {
+    $visit = registerBpjs(Patient::factory()->withBpjs()->create());
+    $noSep = $visit->fresh()->no_sep;
+
+    (new CancelVisit)->handle($visit, 'Pasien pulang', $this->by);
+
+    $fresh = $visit->fresh();
+    expect($fresh->no_sep)->toBe($noSep)->and($fresh->sep_deleted_at)->not->toBeNull();
+});
+
+it('a failed cancel after the SEP delete can be retried without deleting the SEP twice', function () {
+    $visit = registerBpjs(Patient::factory()->withBpjs()->create());
+    $noSep = $visit->fresh()->no_sep;
+
+    // Force the cancel transaction to fail once, after BPJS already deleted the SEP.
+    $fail = true;
+    Visit::updating(function (Visit $v) use (&$fail) {
+        if ($fail && $v->status === VisitStatus::Batal) {
+            throw new RuntimeException('db down');
+        }
+    });
+    expect(fn () => (new CancelVisit)->handle($visit, 'Salah daftar', $this->by))->toThrow(RuntimeException::class);
+
+    $after = $visit->fresh();
+    expect($after->status)->not->toBe(VisitStatus::Batal)
+        ->and($after->no_sep)->toBe($noSep)
+        ->and($after->sep_deleted_at)->not->toBeNull();
+
+    $fail = false;
+    (new CancelVisit)->handle($visit, 'Salah daftar', $this->by);
+
+    expect($visit->fresh()->status)->toBe(VisitStatus::Batal)
+        ->and(IntegrationLog::where('url', 'like', '%SEP/2.0/delete')->count())->toBe(1);
+});
+
+it('a plain BPJS refusal of the SEP delete blocks the cancel', function () {
+    $visit = Visit::factory()->create(['payer' => Payer::Bpjs, 'no_sep' => '0999R001V12142026000001']);
+    app()->instance(BpjsMockResponder::class, new class extends BpjsMockResponder
+    {
+        public function respond(RequestInterface $request): ResponseInterface
+        {
+            if ($request->getMethod() === 'DELETE') {
+                return new GuzzleHttp\Psr7\Response(200, [], json_encode(['metaData' => ['code' => '201', 'message' => 'SEP sudah dipakai klaim']]));
+            }
+
+            return parent::respond($request);
+        }
+    });
+
+    try {
+        (new CancelVisit)->handle($visit, 'Salah daftar', $this->by);
+        $this->fail('expected a ValidationException');
+    } catch (ValidationException $e) {
+        expect($e->errors()['visit'][0])->toBe('SEP sudah dipakai klaim');
+    }
+
+    expect($visit->fresh()->status)->not->toBe(VisitStatus::Batal)->and($visit->fresh()->sep_deleted_at)->toBeNull();
+});
+
+it('registration refuses a participant whose status is not AKTIF', function () {
+    // The mock answers 201 for inactive cards, so stub VClaim to reach the status check.
+    $stub = new class extends App\Integrations\Bpjs\VClaimService
+    {
+        public function pesertaByCard(string $noKartu, Illuminate\Support\Carbon $tglSep): App\Integrations\Bpjs\BpjsResponse
+        {
+            return new App\Integrations\Bpjs\BpjsResponse('200', 'OK', ['peserta' => ['statusPeserta' => ['keterangan' => 'TIDAK AKTIF']]]);
+        }
+    };
+    app()->instance(App\Integrations\Bpjs\VClaimService::class, $stub);
+
+    try {
+        registerBpjs(Patient::factory()->withBpjs()->create());
+        $this->fail('expected a ValidationException');
+    } catch (ValidationException $e) {
+        expect($e->errors()['patient_id'][0])->toBe('Status peserta: TIDAK AKTIF');
+    }
+    expect(Visit::count())->toBe(0);
+});

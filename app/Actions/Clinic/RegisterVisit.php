@@ -115,6 +115,11 @@ class RegisterVisit
                 throw ValidationException::withMessages(['patient_id' => $peserta->message]);
             }
 
+            $status = $peserta->data['peserta']['statusPeserta']['keterangan'] ?? null;
+            if ($status !== null && $status !== 'AKTIF') {
+                throw ValidationException::withMessages(['patient_id' => "Status peserta: {$status}"]);
+            }
+
             // Mock limitation: the referral is only checked for existence, not for matching this patient or poli.
             $rujukan = $vclaim->rujukan($noRujukan);
             if (! $rujukan->ok()) {

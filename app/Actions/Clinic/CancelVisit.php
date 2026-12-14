@@ -82,7 +82,7 @@ class CancelVisit
     private function deleteSep(Visit $visit, User $by): void
     {
         $current = Visit::query()->find($visit->id);
-        if ($current === null || blank($current->no_sep) || $current->status === VisitStatus::Batal) {
+        if ($current === null || blank($current->no_sep) || $current->sep_deleted_at !== null || $current->status === VisitStatus::Batal) {
             return;
         }
         if (Invoice::query()->where('visit_id', $current->id)->whereNotNull('bpjs_claim_settlement_id')->exists()) {
@@ -98,8 +98,8 @@ class CancelVisit
             throw ValidationException::withMessages(['visit' => $response->message]);
         }
 
-        // Cleared so a retry after a failed cancellation does not try to delete it twice.
-        $current->update(['no_sep' => null, 'sep_created_at' => null]);
+        // Committed now, outside the cancel transaction: it mirrors BPJS, and a retry skips the delete.
+        $current->update(['sep_deleted_at' => now()]);
     }
 
     /** @param  array<int, Model>  $sources */
