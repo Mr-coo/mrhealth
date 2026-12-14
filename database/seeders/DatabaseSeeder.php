@@ -19,7 +19,7 @@ class DatabaseSeeder extends Seeder
             );
             $user->syncRoles($role);
         }
-    
+
         $this->call([Icd10Seeder::class, Icd9cmSeeder::class, DemoSeeder::class]);
     }
 }
