@@ -208,3 +208,34 @@ it('shows Farmasi in the navigation for farmasi only among non-admin roles', fun
     expect(array_column(\App\Support\Navigation::itemsFor(pharmUser('farmasi')), 'label'))->toContain('Farmasi');
     expect(array_column(\App\Support\Navigation::itemsFor(pharmUser('dokter')), 'label'))->not->toContain('Farmasi');
 });
+
+it('refuses to dispense when the visit is not in pharmacy and hides it from the queue', function () {
+    foreach ([VisitStatus::Batal, VisitStatus::Diperiksa] as $status) {
+        $m = Medicine::factory()->create(['name' => 'Obat '.$status->value, 'stock' => 10]);
+        $rx = pendingRx([[$m, 2]]);
+        $rx->visit->update(['status' => $status]);
+
+        expect(fn () => (new DispensePrescription)->handle($rx, pharmUser()))->toThrow(ValidationException::class);
+
+        expect($m->fresh()->stock)->toBe(10)->and(StockMovement::count())->toBe(0);
+        expect($rx->fresh()->status)->toBe('pending')->and($rx->visit->fresh()->status)->toBe($status);
+
+        Livewire::actingAs(pharmUser())->test(Queue::class)->assertDontSee('Obat '.$status->value);
+    }
+});
+
+it('queue hides prescriptions without items', function () {
+    $visit = Visit::factory()->create(['status' => VisitStatus::Farmasi]);
+    Prescription::create(['visit_id' => $visit->id]);
+
+    Livewire::actingAs(pharmUser())->test(Queue::class)
+        ->assertSee('Tidak ada resep menunggu')->assertDontSee($visit->patient->name);
+});
+
+it('refuses when the same medicine on two lines exceeds stock in aggregate', function () {
+    $m = Medicine::factory()->create(['stock' => 5]);
+    $rx = pendingRx([[$m, 3], [$m, 3]]);
+
+    expect(fn () => (new DispensePrescription)->handle($rx, pharmUser()))->toThrow(ValidationException::class);
+    expect($m->fresh()->stock)->toBe(5)->and(StockMovement::count())->toBe(0)->and($rx->fresh()->status)->toBe('pending');
+});

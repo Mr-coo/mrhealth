@@ -8,6 +8,7 @@ use App\Models\Medicine;
 use App\Models\Prescription;
 use App\Models\StockMovement;
 use App\Models\User;
+use App\Models\Visit;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -20,6 +21,12 @@ class DispensePrescription
 
             if ($fresh->status !== 'pending') {
                 throw ValidationException::withMessages(['prescription' => 'Resep ini sudah diserahkan atau dibatalkan.']);
+            }
+
+            // Only visits waiting at the pharmacy: not cancelled, not still in the exam room.
+            $visit = Visit::query()->lockForUpdate()->findOrFail($fresh->visit_id);
+            if ($visit->status !== VisitStatus::Farmasi) {
+                throw ValidationException::withMessages(['prescription' => 'Resep belum siap diserahkan atau kunjungan sudah dibatalkan.']);
             }
 
             $items = $fresh->items()->get();
@@ -60,7 +67,7 @@ class DispensePrescription
             }
 
             $fresh->update(['status' => 'dispensed', 'dispensed_at' => now(), 'dispensed_by' => $by->id]);
-            $fresh->visit()->update(['status' => VisitStatus::SelesaiPeriksa]);
+            $visit->update(['status' => VisitStatus::SelesaiPeriksa]);
 
             return $fresh;
         });

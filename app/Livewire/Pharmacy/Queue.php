@@ -3,6 +3,7 @@
 namespace App\Livewire\Pharmacy;
 
 use App\Actions\Pharmacy\DispensePrescription;
+use App\Enums\VisitStatus;
 use App\Models\Prescription;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -41,6 +42,7 @@ class Queue extends Component
             $prescriptions = Prescription::query()
                 ->where('status', 'pending')
                 ->whereHas('items')
+                ->whereHas('visit', fn ($q) => $q->where('status', VisitStatus::Farmasi->value))
                 ->with(['visit.patient', 'visit.poli', 'items.medicine'])
                 ->orderBy('id')
                 ->get();
