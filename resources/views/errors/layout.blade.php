@@ -11,11 +11,7 @@
     <h1 class="mt-1 text-2xl font-semibold tracking-tight">{{ $title }}</h1>
     <p class="mt-2 text-muted">{{ $message }}</p>
     <div class="mt-6">
-        @auth
-            <x-ui.button :href="route('dashboard')">Kembali ke Dasbor</x-ui.button>
-        @else
-            <x-ui.button :href="route('login')">Masuk</x-ui.button>
-        @endauth
+        <x-ui.button :href="url('/')">Kembali ke beranda</x-ui.button>
     </div>
 </main>
 </body>

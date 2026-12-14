@@ -75,14 +75,14 @@
                     </div>
                     <x-ui.button type="submit" wire:loading.attr="disabled" wire:target="pay">
                         <span wire:loading.remove wire:target="pay">Catat pembayaran {{ $rp($invoice->total) }}</span>
-                        <span wire:loading wire:target="pay" hidden>Menyimpan</span>
+                        <span wire:loading wire:target="pay">Menyimpan</span>
                     </x-ui.button>
                 </form>
             @elseif ($isOpen)
                 <p class="mb-3 text-sm text-muted">Pasien BPJS tidak membayar. Total tagihan dicatat sebagai piutang klaim BPJS.</p>
                 <x-ui.button wire:click="closeBpjs" wire:loading.attr="disabled" wire:target="closeBpjs">
                     <span wire:loading.remove wire:target="closeBpjs">Tutup sebagai klaim BPJS</span>
-                    <span wire:loading wire:target="closeBpjs" hidden>Menyimpan</span>
+                    <span wire:loading wire:target="closeBpjs">Menyimpan</span>
                 </x-ui.button>
             @elseif ($invoice->status === 'paid' && $invoice->payment)
                 <p class="text-sm">Dibayar {{ $invoice->payment->method === 'transfer' ? 'melalui transfer bank' : 'tunai' }} pada {{ $invoice->payment->paid_at->translatedFormat('j F Y H:i') }}, diterima oleh {{ $invoice->payment->receiver->name }}.</p>
@@ -107,7 +107,7 @@
                     <x-ui.textarea label="Alasan pembatalan" name="reason" wire:model="reason" id="f-reason" rows="2" />
                     <x-ui.button type="submit" variant="danger" wire:confirm="Batalkan kunjungan ini? Tindakan ini tidak dapat diurungkan." wire:loading.attr="disabled" wire:target="cancelVisit">
                         <span wire:loading.remove wire:target="cancelVisit">Batalkan kunjungan</span>
-                        <span wire:loading wire:target="cancelVisit" hidden>Memproses</span>
+                        <span wire:loading wire:target="cancelVisit">Memproses</span>
                     </x-ui.button>
                 </form>
             </details>

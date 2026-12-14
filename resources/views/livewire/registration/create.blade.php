@@ -26,7 +26,7 @@
                     <div class="mt-2">
                         <x-ui.button variant="secondary" wire:click="checkEligibility" wire:loading.attr="disabled" wire:target="checkEligibility">
                             <span wire:loading.remove wire:target="checkEligibility">Cek Kepesertaan</span>
-                            <span wire:loading wire:target="checkEligibility" hidden>Memeriksa</span>
+                            <span wire:loading wire:target="checkEligibility">Memeriksa</span>
                         </x-ui.button>
                         @if ($eligibility)
                             <dl role="status" class="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-md border border-line bg-tint p-3 text-sm text-on-tint">
@@ -91,7 +91,7 @@
 
             <x-ui.button type="submit" wire:loading.attr="disabled" wire:target="register">
                 <span wire:loading.remove wire:target="register">Daftarkan</span>
-                <span wire:loading wire:target="register" hidden>Mendaftarkan</span>
+                <span wire:loading wire:target="register">Mendaftarkan</span>
             </x-ui.button>
         </form>
     @endif

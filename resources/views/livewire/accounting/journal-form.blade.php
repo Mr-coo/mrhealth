@@ -41,7 +41,7 @@
 
         <x-ui.button type="submit" wire:loading.attr="disabled" wire:target="save">
             <span wire:loading.remove wire:target="save">Posting jurnal</span>
-            <span wire:loading wire:target="save" hidden>Memposting</span>
+            <span wire:loading wire:target="save">Memposting</span>
         </x-ui.button>
     </form>
 </x-accounting.shell>

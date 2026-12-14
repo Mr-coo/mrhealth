@@ -19,20 +19,25 @@ it('uses one theme toggle on both layouts, named by its visible text only', func
 
     foreach ([$guest, $app] as $html) {
         expect($html)->toContain('Ganti tema:')
+            ->and($html)->toContain('<span class="dark:hidden">Terang</span>')
+            ->and($html)->toContain('<span class="hidden dark:inline">Gelap</span>')
             ->and($html)->not->toContain('aria-pressed')
             ->and($html)->not->toContain('aria-label="Ganti tema"')
-            ->and(substr_count($html, 'data-theme-label'))->toBe(1);
+            ->and($html)->not->toContain('data-theme-label');
     }
 });
 
-// D2
-it('keeps loading labels out of the accessibility tree while idle', function () {
-    $html = Livewire::test(Login::class)->html();
+// D2 reverted (R41): Tailwind's [hidden] rule would stop Livewire from ever showing a loading label.
+it('never puts the hidden attribute on a wire:loading element', function () {
+    $files = array_merge(
+        glob(resource_path('views/livewire/*.blade.php')),
+        glob(resource_path('views/livewire/*/*.blade.php')),
+        glob(resource_path('views/components/*/*.blade.php')),
+    );
+    expect($files)->not->toBeEmpty();
 
-    expect($html)->toMatch('/<span wire:loading wire:target="login" hidden>/');
-
-    foreach (glob(resource_path('views/livewire/**/*.blade.php')) + glob(resource_path('views/livewire/*.blade.php')) as $file) {
-        expect(file_get_contents($file))->not->toMatch('/<span wire:loading wire:target="[^"]*">/', basename($file));
+    foreach ($files as $file) {
+        expect(file_get_contents($file))->not->toMatch('/<[^>]*wire:loading(?![.\w-]*attr)[^>]*\shidden[\s>]/', basename($file));
     }
 });
 
@@ -65,19 +70,25 @@ it('gives standalone dashboard links a 44px target', function () {
 });
 
 // D6
-it('shows Bahasa error pages with a way back', function () {
+it('shows a Bahasa 403 page with a way back and no permission-library text', function () {
     $this->actingAs(billingUser('kasir'))->get('/accounting')
         ->assertForbidden()
         ->assertSee('Anda tidak memiliki akses ke halaman ini')
-        ->assertSee('Kembali ke Dasbor')
-        ->assertDontSee('USER DOES NOT HAVE', false)
+        ->assertSee('Kembali ke beranda')
         ->assertDontSee('right roles');
+});
 
-    $this->actingAs(billingUser('kasir'))->get('/tidak-ada')
-        ->assertNotFound()->assertSee('Halaman tidak ditemukan')->assertSee('Kembali ke Dasbor');
+it('shows a Bahasa 404 page', function () {
+    $this->get('/tidak-ada-halaman')->assertNotFound()
+        ->assertSee('Halaman tidak ditemukan')->assertSee('Kembali ke beranda');
+});
 
-    auth()->logout();
-    $this->get('/tidak-ada')->assertNotFound()->assertSee('Masuk');
+it('renders every error view without a session or authenticated user', function () {
+    foreach ([403, 404, 419, 500, 503] as $code) {
+        $html = view('errors.'.$code)->render();
+
+        expect($html)->toContain('Kembali ke beranda')->and($html)->toContain('Kode '.$code);
+    }
 });
 
 // D7

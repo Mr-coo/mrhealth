@@ -22,7 +22,7 @@
             <div class="flex flex-wrap gap-2">
                 <x-ui.button type="submit" wire:loading.attr="disabled" wire:target="save">
                     <span wire:loading.remove wire:target="save">Simpan</span>
-                    <span wire:loading wire:target="save" hidden>Menyimpan</span>
+                    <span wire:loading wire:target="save">Menyimpan</span>
                 </x-ui.button>
                 <x-ui.button variant="secondary" wire:click="cancel">Batal</x-ui.button>
             </div>

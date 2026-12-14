@@ -17,7 +17,7 @@
                         </div>
                         <x-ui.button wire:click="dispense({{ $rx->id }})" wire:loading.attr="disabled" wire:target="dispense({{ $rx->id }})">
                             <span wire:loading.remove wire:target="dispense({{ $rx->id }})">Serahkan obat</span>
-                            <span wire:loading wire:target="dispense({{ $rx->id }})" hidden>Memproses</span>
+                            <span wire:loading wire:target="dispense({{ $rx->id }})">Memproses</span>
                         </x-ui.button>
                     </div>
                     <x-ui.table :caption="'Obat resep '.$rx->visit->patient->name">

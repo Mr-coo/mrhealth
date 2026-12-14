@@ -61,7 +61,7 @@
                                                 </div>
                                                 <x-ui.button type="submit" variant="danger" wire:loading.attr="disabled" wire:target="cancel">
                                                     <span wire:loading.remove wire:target="cancel">Batalkan kunjungan</span>
-                                                    <span wire:loading wire:target="cancel" hidden>Memproses</span>
+                                                    <span wire:loading wire:target="cancel">Memproses</span>
                                                 </x-ui.button>
                                                 <x-ui.button variant="secondary" wire:click="stopCancel">Tutup</x-ui.button>
                                             </form>
