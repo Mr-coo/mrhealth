@@ -29,6 +29,7 @@
                         <span class="font-medium">{{ $visit->visit_date->format('d/m/Y') }} &middot; {{ $visit->poli->name }}</span>
                         <x-ui.badge>{{ $visit->status->label() }}</x-ui.badge>
                     </div>
+                    @if (auth()->user()->hasAnyRole(['admin', 'dokter', 'perawat']))
                     <p class="mt-1 text-muted">
                         @forelse ($visit->diagnoses as $d)
                             <span class="mr-3">{{ $d->icd10_code }} {{ $d->icd10?->name }}@if ($d->is_primary) (utama)@endif</span>
@@ -36,6 +37,7 @@
                             Belum ada diagnosis
                         @endforelse
                     </p>
+                    @endif
                 </li>
             @endforeach
         </ul>

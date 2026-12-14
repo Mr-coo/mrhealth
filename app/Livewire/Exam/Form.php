@@ -100,8 +100,13 @@ class Form extends Component
     public function finishExam(FinishExam $action): void
     {
         $this->authorizeDoctor();
-        $this->persistSoap();
-        $this->visit = $action->handle($this->visit, auth()->user())->load(['patient', 'poli', 'practitioner']);
+        $this->ensureEditable();
+        // SOAP and the status change commit together, so a failed finish leaves nothing half saved.
+        $this->visit = DB::transaction(function () use ($action) {
+            $this->persistSoap();
+
+            return $action->handle($this->visit, auth()->user());
+        })->load(['patient', 'poli', 'practitioner']);
         session()->flash('status', 'Pemeriksaan selesai.');
         $this->redirectRoute('exam.worklist');
     }
@@ -166,6 +171,8 @@ class Form extends Component
         }
 
         DB::transaction(function () use ($icd) {
+            // Lock the visit so two concurrent first diagnoses cannot both become primary.
+            Visit::query()->lockForUpdate()->findOrFail($this->visit->id);
             $first = ! $this->visit->diagnoses()->where('is_primary', true)->exists();
             // The unique (visit, code) index makes a double click harmless.
             $this->visit->diagnoses()->firstOrCreate(['icd10_code' => $icd->code], ['is_primary' => $first]);

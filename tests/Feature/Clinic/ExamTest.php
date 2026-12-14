@@ -182,3 +182,42 @@ it('patient history shows previous visits with diagnoses', function () {
         ->get(route('patients.show', $patient))
         ->assertOk()->assertSee('J00')->assertSee('Nasofaringitis akut');
 });
+
+it('finishExam on an already finished visit leaves the SOAP untouched', function () {
+    $dokter = examUser('dokter');
+    $visit = Visit::factory()->create(['status' => VisitStatus::Farmasi, 'subjective' => 'Asli']);
+    $visit->practitioner->update(['user_id' => $dokter->id]);
+
+    $this->actingAs($dokter);
+    Livewire::test(Form::class, ['visit' => $visit])->set('subjective', 'Ditimpa')->call('finishExam')->assertForbidden();
+
+    expect($visit->fresh()->subjective)->toBe('Asli');
+});
+
+it('perawat cannot add a diagnosis', function () {
+    Icd10::create(['code' => 'J00', 'name' => 'Nasofaringitis akut']);
+    $visit = Visit::factory()->create(['status' => VisitStatus::Diperiksa]);
+
+    $this->actingAs(examUser('perawat'));
+    Livewire::test(Form::class, ['visit' => $visit])->call('addDiagnosis', 'J00')->assertForbidden();
+    expect($visit->diagnoses()->count())->toBe(0);
+});
+
+it('finishing from terdaftar is rejected', function () {
+    $visit = Visit::factory()->create();
+    vitals($visit);
+    primaryDx($visit);
+
+    expect(fn () => (new FinishExam)->handle($visit, examUser('dokter')))->toThrow(ValidationException::class);
+});
+
+it('patient history hides diagnoses from pendaftaran but shows them to perawat', function () {
+    $patient = Patient::factory()->create();
+    $visit = Visit::factory()->create(['patient_id' => $patient->id, 'status' => VisitStatus::SelesaiPeriksa]);
+    primaryDx($visit);
+
+    $this->actingAs(examUser('pendaftaran'))->get(route('patients.show', $patient))
+        ->assertOk()->assertSee('Selesai periksa')->assertDontSee('Nasofaringitis akut');
+    $this->actingAs(examUser('perawat'))->get(route('patients.show', $patient))
+        ->assertOk()->assertSee('Nasofaringitis akut');
+});
