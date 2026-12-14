@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Accounting\PrintReport;
+use App\Livewire\Accounting;
 use App\Livewire\Auth\Login;
 use App\Livewire\Cashier;
 use App\Livewire\Exam;
@@ -61,6 +63,18 @@ Route::middleware('auth')->group(function () {
     });
     Route::get('/cashier/bpjs-settlements', Cashier\BpjsSettlements::class)
         ->middleware('role:admin|kasir|akuntansi')->name('cashier.bpjs-settlements');
+
+    Route::middleware('role:admin|akuntansi')->prefix('accounting')->name('accounting.')->group(function () {
+        Route::get('/', Accounting\Accounts::class)->name('accounts');
+        Route::get('/journals', Accounting\Journals::class)->name('journals');
+        Route::get('/journals/create', Accounting\JournalForm::class)->name('journals.create');
+        Route::get('/ledger', Accounting\GeneralLedger::class)->name('ledger');
+        Route::get('/trial-balance', Accounting\TrialBalance::class)->name('trial-balance');
+        Route::get('/income-statement', Accounting\IncomeStatement::class)->name('income-statement');
+        Route::get('/balance-sheet', Accounting\BalanceSheet::class)->name('balance-sheet');
+        Route::get('/periods', Accounting\Periods::class)->name('periods');
+        Route::get('/print/{report}', PrintReport::class)->whereIn('report', ['ledger', 'trial-balance', 'income-statement', 'balance-sheet'])->name('print');
+    });
 
     Route::middleware('role:admin')->prefix('master')->name('master.')->group(function () {
         Route::get('/medicines', Master\Medicines::class)->name('medicines');
