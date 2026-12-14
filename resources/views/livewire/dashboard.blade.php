@@ -60,9 +60,9 @@
                     @endif
                     @if ($openInvoices !== null)
                         <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-                            <dt>Tagihan terbuka hari ini</dt>
+                            <dt>Tagihan belum dibayar</dt>
                             <dd>
-                                @if ($openInvoices === 0) <span class="text-muted">Tidak ada tagihan terbuka</span>
+                                @if ($openInvoices === 0) <span class="text-muted">Tidak ada tagihan belum dibayar</span>
                                 @else <a href="{{ route('cashier.queue') }}" class="{{ $link }}">{{ $openInvoices }} tagihan</a> @endif
                             </dd>
                         </div>
@@ -85,10 +85,10 @@
                     @endif
                     @if ($failedSyncs !== null)
                         <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-                            <dt>Sinkronisasi SatuSehat gagal</dt>
+                            <dt>Kunjungan gagal sinkron ke SatuSehat</dt>
                             <dd>
                                 @if ($failedSyncs === 0) <span class="text-muted">Tidak ada sinkronisasi gagal</span>
-                                @else <a href="{{ route('integration.satusehat') }}" class="{{ $link }}">{{ $failedSyncs }} gagal</a> @endif
+                                @else <a href="{{ route('integration.satusehat') }}" class="{{ $link }}">{{ $failedSyncs }} kunjungan gagal sinkron</a> @endif
                             </dd>
                         </div>
                     @endif

@@ -37,17 +37,17 @@ class Dashboard extends Component
             $data['queue'] = $this->queueByPoli();
 
             if ($user->hasRole('admin')) {
-                $data['failedSyncs'] = SatuSehatSync::where('status', SyncStatus::Failed->value)->count();
+                $data['failedSyncs'] = SatuSehatSync::where('status', SyncStatus::Failed->value)->distinct()->count('visit_id');
                 $data['diagnoses'] = $this->topDiagnoses();
             }
 
             if ($user->hasAnyRole(['admin', 'akuntansi'])) {
-                $data['revenue'] = (new LedgerReports)
+                $data['revenue'] = app(LedgerReports::class)
                     ->incomeStatement(now()->startOfMonth(), now()->endOfMonth())['total_revenue'];
             }
 
             if ($user->hasRole('kasir')) {
-                $data['openInvoices'] = Invoice::where('status', 'open')->whereDate('created_at', today())->count();
+                $data['openInvoices'] = Invoice::where('status', 'open')->count();
             }
 
             if ($user->hasRole('farmasi')) {

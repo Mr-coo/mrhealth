@@ -97,6 +97,9 @@ it('failed sync count links to the integration page for admin only', function ()
     SatuSehatSync::create(['visit_id' => $visit->id, 'resource_type' => 'Encounter', 'status' => SyncStatus::Failed]);
     SatuSehatSync::create(['visit_id' => $visit->id, 'resource_type' => 'Condition', 'status' => SyncStatus::Success]);
 
+    // A second failed row on the same visit still counts as one visit.
+    SatuSehatSync::create(['visit_id' => $visit->id, 'resource_type' => 'Observation', 'status' => SyncStatus::Failed]);
+
     dash('admin')->assertViewHas('failedSyncs', 1)
         ->assertSeeHtml('href="'.route('integration.satusehat').'"');
     dash('kasir')->assertViewHas('failedSyncs', null)
@@ -131,6 +134,9 @@ it('counts open invoices today, pending prescriptions and low stock from the dat
     $visit = Visit::factory()->create(['status' => VisitStatus::SelesaiPeriksa]);
     Invoice::create(['visit_id' => $visit->id, 'number' => 'INV-1', 'payer' => 'umum', 'status' => 'open', 'total' => 50000]);
     $paid = Visit::factory()->create();
+    $yesterday = Visit::factory()->create();
+    $old = Invoice::create(['visit_id' => $yesterday->id, 'number' => 'INV-0', 'payer' => 'umum', 'status' => 'open', 'total' => 50000]);
+    $old->forceFill(['created_at' => now()->subDay()])->save();
     Invoice::create(['visit_id' => $paid->id, 'number' => 'INV-2', 'payer' => 'umum', 'status' => 'paid', 'total' => 50000]);
 
     $rxVisit = Visit::factory()->create(['status' => VisitStatus::Farmasi]);
@@ -139,7 +145,7 @@ it('counts open invoices today, pending prescriptions and low stock from the dat
     Medicine::factory()->create(['stock' => 50, 'min_stock' => 10]);
     $rx->items()->create(['medicine_id' => $medicine->id, 'quantity' => 1, 'dose' => '3 x 1', 'unit_price' => 1000, 'unit_cost' => 500]);
 
-    dash('kasir')->assertViewHas('openInvoices', 1);
+    dash('kasir')->assertViewHas('openInvoices', 2);
     dash('farmasi')->assertViewHas('pendingPrescriptions', 1)->assertViewHas('lowStock', 1);
 });
 
@@ -162,9 +168,24 @@ it('fresh database shows empty states, not zeros dressed as data', function () {
     dash('admin')->assertSee('Belum ada pendapatan bulan ini')
         ->assertSee('Belum ada diagnosis bulan ini')
         ->assertSee('Tidak ada sinkronisasi gagal');
-    dash('kasir')->assertSee('Tidak ada tagihan terbuka');
+    dash('kasir')->assertSee('Tidak ada tagihan belum dibayar');
     dash('farmasi')->assertSee('Tidak ada resep menunggu')->assertSee('Tidak ada obat di bawah stok minimum');
     dash('dokter')->assertSee('Tidak ada pasien menunggu');
+});
+
+it('shows the error state and no role sections when loading fails', function () {
+    $this->app->bind(App\Accounting\Reports\LedgerReports::class, fn () => new class extends App\Accounting\Reports\LedgerReports
+    {
+        public function incomeStatement(Carbon $from, Carbon $to): array
+        {
+            throw new RuntimeException('db down');
+        }
+    });
+
+    dash('admin')->assertSee('Data tidak dapat dimuat')
+        ->assertDontSee('Antrean hari ini per poli')
+        ->assertDontSee('Perlu ditindaklanjuti')
+        ->assertDontSee('Diagnosis terbanyak');
 });
 
 it('renders through the route for every role', function () {
