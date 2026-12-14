@@ -3,6 +3,7 @@
 use App\Livewire\Auth\Login;
 use App\Livewire\Master;
 use App\Livewire\Patients;
+use App\Livewire\Registration;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +31,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/patients', Patients\Index::class)->name('patients.index');
         Route::get('/patients/{patient}', Patients\Show::class)->name('patients.show');
     });
+
+    Route::get('/registration', Registration\Create::class)->middleware('role:admin|pendaftaran')->name('registration.create');
+    Route::get('/queue', Registration\Queue::class)->middleware('role:admin|pendaftaran|dokter|perawat')->name('registration.queue');
 
     Route::middleware('role:admin')->prefix('master')->name('master.')->group(function () {
         Route::get('/medicines', Master\Medicines::class)->name('medicines');
