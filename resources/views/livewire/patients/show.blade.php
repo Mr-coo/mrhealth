@@ -19,5 +19,25 @@
     </dl>
 
     <h2 class="mb-3 text-lg font-semibold">Riwayat kunjungan</h2>
-    <x-ui.state-empty title="Belum ada kunjungan" description="Kunjungan akan tampil di sini setelah pasien didaftarkan ke poli." />
+    @if ($visits->isEmpty())
+        <x-ui.state-empty title="Belum ada kunjungan" description="Kunjungan akan tampil di sini setelah pasien didaftarkan ke poli." />
+    @else
+        <ul class="max-w-3xl divide-y divide-line rounded-md border border-line bg-raised">
+            @foreach ($visits as $visit)
+                <li wire:key="h-{{ $visit->id }}" class="px-4 py-3 text-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-medium">{{ $visit->visit_date->format('d/m/Y') }} &middot; {{ $visit->poli->name }}</span>
+                        <x-ui.badge>{{ $visit->status->label() }}</x-ui.badge>
+                    </div>
+                    <p class="mt-1 text-muted">
+                        @forelse ($visit->diagnoses as $d)
+                            <span class="mr-3">{{ $d->icd10_code }} {{ $d->icd10?->name }}@if ($d->is_primary) (utama)@endif</span>
+                        @empty
+                            Belum ada diagnosis
+                        @endforelse
+                    </p>
+                </li>
+            @endforeach
+        </ul>
+    @endif
 </div>

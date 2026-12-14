@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\Auth\Login;
+use App\Livewire\Exam;
 use App\Livewire\Master;
 use App\Livewire\Patients;
 use App\Livewire\Registration;
@@ -34,6 +35,11 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/registration', Registration\Create::class)->middleware('role:admin|pendaftaran')->name('registration.create');
     Route::get('/queue', Registration\Queue::class)->middleware('role:admin|pendaftaran|dokter|perawat')->name('registration.queue');
+
+    Route::middleware('role:admin|dokter|perawat')->prefix('exam')->name('exam.')->group(function () {
+        Route::get('/', Exam\Worklist::class)->name('worklist');
+        Route::get('/{visit}', Exam\Form::class)->name('form');
+    });
 
     Route::middleware('role:admin')->prefix('master')->name('master.')->group(function () {
         Route::get('/medicines', Master\Medicines::class)->name('medicines');

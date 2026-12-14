@@ -8,6 +8,8 @@ use Database\Factories\VisitFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Visit extends Model
 {
@@ -23,6 +25,8 @@ class Visit extends Model
             'queue_number' => 'integer',
             'payer' => Payer::class,
             'status' => VisitStatus::class,
+            'exam_started_at' => 'datetime',
+            'exam_finished_at' => 'datetime',
         ];
     }
 
@@ -44,5 +48,25 @@ class Visit extends Model
     public function registrar(): BelongsTo
     {
         return $this->belongsTo(User::class, 'registered_by');
+    }
+
+    public function vitalSign(): HasOne
+    {
+        return $this->hasOne(VitalSign::class);
+    }
+
+    public function diagnoses(): HasMany
+    {
+        return $this->hasMany(Diagnosis::class);
+    }
+
+    public function procedures(): HasMany
+    {
+        return $this->hasMany(VisitProcedure::class);
+    }
+
+    public function prescription(): HasOne
+    {
+        return $this->hasOne(Prescription::class);
     }
 }

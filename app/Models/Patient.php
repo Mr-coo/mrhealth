@@ -38,4 +38,9 @@ class Patient extends Model
 
         return 'RM-'.str_pad((string) $next, 6, '0', STR_PAD_LEFT);
     }
+
+    public function visits(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Visit::class);
+    }
 }
