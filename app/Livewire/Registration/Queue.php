@@ -51,13 +51,14 @@ class Queue extends Component
         $this->authorizeCancel();
 
         $visit = Visit::findOrFail($this->cancellingId);
-        if ($visit->status !== VisitStatus::Terdaftar) {
-            $this->addError('reason', 'Kunjungan sudah diproses. Pembatalan dilakukan di kasir.');
 
-            return;
-        }
+        // The action re-checks the status under lock, so a visit that moved on meanwhile is refused.
+        $ok = $this->attempt(
+            fn () => (new CancelVisit)->handle($visit, $this->reason, auth()->user(), allowedStatuses: [VisitStatus::Terdaftar]),
+            'reason',
+        );
 
-        if ($this->attempt(fn () => (new CancelVisit)->handle($visit, $this->reason, auth()->user()), 'reason')) {
+        if ($ok) {
             session()->flash('status', "Kunjungan {$visit->queue_code} dibatalkan.");
             $this->reset('cancellingId', 'reason');
         }

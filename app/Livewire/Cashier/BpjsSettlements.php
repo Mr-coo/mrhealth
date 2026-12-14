@@ -39,10 +39,12 @@ class BpjsSettlements extends Component
     {
         $this->authorizeSettlement();
 
+        $periodStart = preg_match('/^\d{4}-\d{2}$/', $this->period) ? $this->period.'-01' : null;
+
         $this->validate([
             'period' => ['required', 'date_format:Y-m'],
             'paid_total' => ['required', 'integer', 'min:0'],
-            'paid_at' => ['required', 'date'],
+            'paid_at' => array_filter(['required', 'date', 'before_or_equal:today', $periodStart ? 'after_or_equal:'.$periodStart : null]),
         ], [
             'period.required' => 'Periode klaim wajib diisi.',
             'period.date_format' => 'Periode klaim tidak valid.',
@@ -51,6 +53,8 @@ class BpjsSettlements extends Component
             'paid_total.min' => 'Jumlah dibayar tidak boleh negatif.',
             'paid_at.required' => 'Tanggal pembayaran wajib diisi.',
             'paid_at.date' => 'Tanggal pembayaran tidak valid.',
+            'paid_at.before_or_equal' => 'Tanggal diterima tidak boleh di masa depan.',
+            'paid_at.after_or_equal' => 'Tanggal diterima tidak boleh sebelum bulan pelayanan.',
         ]);
 
         $ok = $this->attempt(fn () => (new SettleBpjsClaim)->handle(

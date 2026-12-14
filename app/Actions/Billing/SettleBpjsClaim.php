@@ -21,6 +21,14 @@ class SettleBpjsClaim
 
         $start = $period->copy()->startOfMonth();
 
+        // BPJS pays after the service month ends, and a payment cannot lie in the future.
+        if ($paidAt->copy()->startOfDay()->gt(today())) {
+            throw ValidationException::withMessages(['paid_at' => 'Tanggal diterima tidak boleh di masa depan.']);
+        }
+        if ($paidAt->copy()->startOfDay()->lt($start)) {
+            throw ValidationException::withMessages(['paid_at' => 'Tanggal diterima tidak boleh sebelum bulan pelayanan.']);
+        }
+
         return DB::transaction(function () use ($start, $paidTotal, $paidAt, $by) {
             $invoices = Invoice::query()
                 ->where('status', 'claimed')

@@ -153,7 +153,7 @@ it('registration queue cancels a registered visit', function () {
         ->call('startCancel', $examined->id)
         ->set('reason', 'Pasien pulang')
         ->call('cancel')
-        ->assertHasErrors('reason');
+        ->assertHasErrors('visit');
     expect($examined->fresh()->status)->toBe(VisitStatus::Diperiksa);
 });
 

@@ -27,20 +27,28 @@ use Illuminate\Validation\ValidationException;
  */
 class CancelVisit
 {
-    public function handle(Visit $visit, string $reason, User $by): Visit
+    /**
+     * @param  array<int, VisitStatus>|null  $allowedStatuses  when given, only a visit in one of these statuses may be
+     *                                                         cancelled; checked again under the lock, so a visit that moved on meanwhile is refused
+     */
+    public function handle(Visit $visit, string $reason, User $by, ?array $allowedStatuses = null): Visit
     {
         $reason = trim($reason);
         if ($reason === '') {
             throw ValidationException::withMessages(['reason' => 'Alasan pembatalan wajib diisi.']);
         }
 
-        $this->deleteSep($visit, $by);
+        $this->deleteSep($visit, $by, $allowedStatuses);
 
-        return DB::transaction(function () use ($visit, $reason, $by) {
+        return DB::transaction(function () use ($visit, $reason, $by, $allowedStatuses) {
             $visit = Visit::query()->lockForUpdate()->findOrFail($visit->id);
 
             if ($visit->status === VisitStatus::Batal) {
                 throw ValidationException::withMessages(['visit' => 'Kunjungan ini sudah dibatalkan.']);
+            }
+
+            if ($allowedStatuses !== null && ! in_array($visit->status, $allowedStatuses, true)) {
+                throw ValidationException::withMessages(['visit' => 'Kunjungan sudah diproses dan tidak dapat dibatalkan dari layar ini. Pembatalan dilakukan di kasir.']);
             }
 
             $invoice = Invoice::query()->where('visit_id', $visit->id)->lockForUpdate()->first();
@@ -79,10 +87,14 @@ class CancelVisit
      * inside one). If BPJS refuses, the cancellation stops with BPJS's message.
      * A visit that cannot be cancelled anyway is left alone so its SEP survives.
      */
-    private function deleteSep(Visit $visit, User $by): void
+    private function deleteSep(Visit $visit, User $by, ?array $allowedStatuses): void
     {
         $current = Visit::query()->find($visit->id);
         if ($current === null || blank($current->no_sep) || $current->sep_deleted_at !== null || $current->status === VisitStatus::Batal) {
+            return;
+        }
+        // Refused later inside the transaction, so the SEP must stay untouched.
+        if ($allowedStatuses !== null && ! in_array($current->status, $allowedStatuses, true)) {
             return;
         }
         if (Invoice::query()->where('visit_id', $current->id)->whereNotNull('bpjs_claim_settlement_id')->exists()) {
