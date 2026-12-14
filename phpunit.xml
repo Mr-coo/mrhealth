@@ -26,6 +26,12 @@
         <env name="DB_CONNECTION" value="sqlite"/>
         <env name="DB_DATABASE" value=":memory:"/>
         <env name="DB_URL" value=""/>
+        <env name="BPJS_MODE" value="mock"/>
+        <env name="SATUSEHAT_MODE" value="mock"/>
+        <env name="BPJS_CONS_ID" value="1234"/>
+        <env name="BPJS_SECRET" value="s3cr3t"/>
+        <env name="BPJS_USER_KEY" value="testkey"/>
+        <env name="SATUSEHAT_ORGANIZATION_ID" value="100000001"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

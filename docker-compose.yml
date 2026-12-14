@@ -1,0 +1,15 @@
+services:
+  mysql:
+    image: mysql:8.0
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_DATABASE: mrhealth
+      MYSQL_USER: mrhealth
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: secret
+    volumes:
+      - mrhealth-mysql:/var/lib/mysql
+
+volumes:
+  mrhealth-mysql:
