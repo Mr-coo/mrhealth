@@ -3,6 +3,7 @@
 namespace App\Livewire\Pharmacy;
 
 use App\Actions\Pharmacy\ReceivePurchase;
+use App\Livewire\Concerns\RunsActions;
 use App\Models\Medicine;
 use App\Models\Purchase;
 use Illuminate\Support\Carbon;
@@ -14,6 +15,8 @@ use Livewire\Component;
 #[Title('Pembelian obat')]
 class Purchases extends Component
 {
+    use RunsActions;
+
     public string $supplier = '';
 
     public string $purchased_at = '';
@@ -80,7 +83,13 @@ class Purchases extends Component
             'items.*.unit_cost.min' => 'Harga beli harus lebih dari 0.',
         ]);
 
-        (new ReceivePurchase)->handle($this->supplier, Carbon::parse($this->purchased_at), $this->payment, $this->items, auth()->user());
+        $saved = $this->attempt(
+            fn () => (new ReceivePurchase)->handle($this->supplier, Carbon::parse($this->purchased_at), $this->payment, $this->items, auth()->user()),
+            'purchase',
+        );
+        if (! $saved) {
+            return;
+        }
 
         $this->reset('supplier');
         $this->payment = 'cash';

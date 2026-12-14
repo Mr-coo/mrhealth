@@ -5,6 +5,10 @@
         @endif
     </x-ui.page-header>
 
+    @if (session('status'))
+        <p role="status" class="mb-4 rounded-md border border-line bg-tint px-4 py-3 text-sm text-on-tint">{{ session('status') }}</p>
+    @endif
+
     @if ($error)
         <x-ui.state-error :message="$error" />
     @elseif ($groups->isEmpty())
@@ -21,6 +25,9 @@
                                 <th scope="col" class="px-4 py-3 font-medium">Pasien</th>
                                 <th scope="col" class="px-4 py-3 font-medium">Dokter</th>
                                 <th scope="col" class="px-4 py-3 font-medium">Status</th>
+                                @if ($canCancel)
+                                    <th scope="col" class="px-4 py-3 font-medium"><span class="sr-only">Aksi</span></th>
+                                @endif
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-line">
@@ -30,7 +37,30 @@
                                     <td class="px-4 py-3">{{ $visit->patient->name }}</td>
                                     <td class="px-4 py-3">{{ $visit->practitioner->name }}</td>
                                     <td class="px-4 py-3"><x-ui.badge>{{ $visit->status->label() }}</x-ui.badge></td>
+                                    @if ($canCancel)
+                                        <td class="px-4 py-3 text-right">
+                                            @if ($visit->status === \App\Enums\VisitStatus::Terdaftar && $cancellingId !== $visit->id)
+                                                <x-ui.button variant="secondary" wire:click="startCancel({{ $visit->id }})" :aria-label="'Batalkan kunjungan '.$visit->queue_code">Batalkan</x-ui.button>
+                                            @endif
+                                        </td>
+                                    @endif
                                 </tr>
+                                @if ($canCancel && $cancellingId === $visit->id)
+                                    <tr wire:key="c-{{ $visit->id }}">
+                                        <td colspan="5" class="bg-sunken px-4 py-3">
+                                            <form wire:submit="cancel" novalidate class="flex flex-wrap items-end gap-3">
+                                                <div class="min-w-64 flex-1">
+                                                    <x-ui.input :label="'Alasan pembatalan '.$visit->queue_code" name="reason" wire:model="reason" id="f-cancel-reason" autofocus />
+                                                </div>
+                                                <x-ui.button type="submit" variant="danger" wire:loading.attr="disabled" wire:target="cancel">
+                                                    <span wire:loading.remove wire:target="cancel">Batalkan kunjungan</span>
+                                                    <span wire:loading wire:target="cancel">Memproses</span>
+                                                </x-ui.button>
+                                                <x-ui.button variant="secondary" wire:click="stopCancel">Tutup</x-ui.button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                @endif
                             @endforeach
                         </tbody>
                     </x-ui.table>

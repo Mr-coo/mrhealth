@@ -2,6 +2,7 @@
 
 namespace App\Actions\Pharmacy;
 
+use App\Accounting\AutoJournal;
 use App\Enums\StockMovementType;
 use App\Models\Medicine;
 use App\Models\Purchase;
@@ -69,6 +70,8 @@ class ReceivePurchase
                     'source_id' => $purchase->id,
                 ]);
             }
+
+            app(AutoJournal::class)->forPurchase($purchase);
 
             return $purchase;
         });

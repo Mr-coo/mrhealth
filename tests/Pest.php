@@ -36,3 +36,60 @@ pest()->extend(Tests\TestCase::class)
 | global functions to help you to reduce the number of lines of code in your test files.
 |
 */
+
+/** A user with one role (billing, journal and cancellation tests). */
+function billingUser(string $role = 'kasir'): App\Models\User
+{
+    $user = App\Models\User::factory()->create();
+    $user->assignRole($role);
+
+    return $user;
+}
+
+/**
+ * A visit that has left the exam room and the pharmacy, ready for the cashier.
+ * Medicines are dispensed through the real action, so their HPP journal exists.
+ *
+ * @param  array<int, int>  $services  service prices
+ * @param  array<int, array{0: int, 1: int, 2: int}>  $medicines  [quantity, unit_price, unit_cost]
+ */
+function readyVisit(App\Enums\Payer $payer = App\Enums\Payer::Umum, array $services = [75000], array $medicines = [[2, 12000, 7000]]): App\Models\Visit
+{
+    $visit = App\Models\Visit::factory()->create([
+        'payer' => $payer,
+        'status' => $medicines ? App\Enums\VisitStatus::Farmasi : App\Enums\VisitStatus::SelesaiPeriksa,
+    ]);
+
+    foreach ($services as $price) {
+        $service = App\Models\MedicalService::factory()->create(['price' => $price]);
+        $visit->procedures()->create(['medical_service_id' => $service->id, 'price' => $price]);
+    }
+
+    if ($medicines) {
+        $rx = App\Models\Prescription::create(['visit_id' => $visit->id]);
+        foreach ($medicines as [$quantity, $price, $cost]) {
+            $medicine = App\Models\Medicine::factory()->create(['sell_price' => $price, 'cost_price' => $cost, 'stock' => 100]);
+            $rx->items()->create([
+                'medicine_id' => $medicine->id, 'quantity' => $quantity, 'dose' => '3 x 1',
+                'unit_price' => $price, 'unit_cost' => $cost,
+            ]);
+        }
+        (new App\Actions\Pharmacy\DispensePrescription)->handle($rx, billingUser('farmasi'));
+    }
+
+    return $visit->fresh();
+}
+
+/**
+ * Lines of the journal with this source key as [account code, debit, credit], sorted.
+ *
+ * @return array<int, array{0: string, 1: int, 2: int}>
+ */
+function journalLinesFor(string $sourceKey): array
+{
+    return App\Models\JournalEntry::where('source_key', $sourceKey)->sole()
+        ->lines()->with('account')->get()
+        ->map(fn ($l) => [$l->account->code, (int) $l->debit, (int) $l->credit])
+        ->sortBy(fn ($l) => $l[0].'-'.$l[1])
+        ->values()->all();
+}

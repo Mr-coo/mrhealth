@@ -2,6 +2,7 @@
 
 namespace App\Actions\Pharmacy;
 
+use App\Accounting\AutoJournal;
 use App\Enums\StockMovementType;
 use App\Enums\VisitStatus;
 use App\Models\Medicine;
@@ -68,6 +69,8 @@ class DispensePrescription
 
             $fresh->update(['status' => 'dispensed', 'dispensed_at' => now(), 'dispensed_by' => $by->id]);
             $visit->update(['status' => VisitStatus::SelesaiPeriksa]);
+
+            app(AutoJournal::class)->forDispense($fresh);
 
             return $fresh;
         });

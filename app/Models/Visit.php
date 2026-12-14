@@ -27,6 +27,7 @@ class Visit extends Model
             'status' => VisitStatus::class,
             'exam_started_at' => 'datetime',
             'exam_finished_at' => 'datetime',
+            'cancelled_at' => 'datetime',
         ];
     }
 
@@ -68,5 +69,10 @@ class Visit extends Model
     public function prescription(): HasOne
     {
         return $this->hasOne(Prescription::class);
+    }
+
+    public function invoice(): HasOne
+    {
+        return $this->hasOne(Invoice::class);
     }
 }

@@ -19,7 +19,7 @@ function userWithRole(string $role): User
 it('shows kasir only the items for their role', function () {
     $labels = array_column(Navigation::itemsFor(userWithRole('kasir')), 'label');
 
-    expect($labels)->toBe(['Dasbor']);
+    expect($labels)->toBe(['Dasbor', 'Kasir']);
 });
 
 it('shows admin every defined item', function () {
@@ -45,5 +45,5 @@ it('shows Antrean to admin, pendaftaran, dokter and perawat but not kasir', func
     foreach (['admin', 'pendaftaran', 'dokter', 'perawat'] as $role) {
         expect(array_column(Navigation::itemsFor(userWithRole($role)), 'label'))->toContain('Antrean');
     }
-    expect(array_column(Navigation::itemsFor(userWithRole('kasir')), 'label'))->toBe(['Dasbor']);
+    expect(array_column(Navigation::itemsFor(userWithRole('kasir')), 'label'))->toBe(['Dasbor', 'Kasir']);
 });

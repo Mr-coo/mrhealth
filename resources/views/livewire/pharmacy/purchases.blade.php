@@ -1,4 +1,6 @@
 <x-pharmacy.shell active="pharmacy.purchases" title="Pembelian obat" description="Catat obat yang diterima dari pemasok. Harga beli terbaru menjadi harga pokok.">
+    @error('purchase') <p role="alert" class="mb-4 rounded-md border border-danger px-4 py-3 text-sm font-medium text-danger">{{ $message }}</p> @enderror
+
     <form wire:submit="save" novalidate class="mb-6 max-w-3xl space-y-4 rounded-md border border-line bg-raised p-4">
         <div class="grid gap-4 sm:grid-cols-3">
             <x-ui.input label="Pemasok" name="supplier" wire:model="supplier" id="f-supplier" />

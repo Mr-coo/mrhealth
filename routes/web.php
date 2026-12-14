@@ -1,11 +1,14 @@
 <?php
 
 use App\Livewire\Auth\Login;
+use App\Livewire\Cashier;
 use App\Livewire\Exam;
 use App\Livewire\Master;
 use App\Livewire\Patients;
 use App\Livewire\Pharmacy;
 use App\Livewire\Registration;
+use App\Models\Invoice;
+use App\Models\Setting;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -47,6 +50,17 @@ Route::middleware('auth')->group(function () {
         Route::get('/purchases', Pharmacy\Purchases::class)->name('purchases');
         Route::get('/stock', Pharmacy\Stock::class)->name('stock');
     });
+
+    Route::middleware('role:admin|kasir')->prefix('cashier')->name('cashier.')->group(function () {
+        Route::get('/', Cashier\Queue::class)->name('queue');
+        Route::get('/invoices/{invoice}', Cashier\InvoiceShow::class)->name('invoice');
+        Route::get('/invoices/{invoice}/print', fn (Invoice $invoice) => view('print.invoice', [
+            'invoice' => $invoice->load(['items', 'payment', 'visit.patient', 'visit.poli', 'visit.practitioner']),
+            'clinic' => Setting::get('clinic_name', 'MrHealth'),
+        ]))->name('invoice.print');
+    });
+    Route::get('/cashier/bpjs-settlements', Cashier\BpjsSettlements::class)
+        ->middleware('role:admin|kasir|akuntansi')->name('cashier.bpjs-settlements');
 
     Route::middleware('role:admin')->prefix('master')->name('master.')->group(function () {
         Route::get('/medicines', Master\Medicines::class)->name('medicines');

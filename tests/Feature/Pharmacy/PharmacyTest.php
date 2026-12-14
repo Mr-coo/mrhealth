@@ -12,12 +12,13 @@ use App\Models\Prescription;
 use App\Models\StockMovement;
 use App\Models\User;
 use App\Models\Visit;
+use Database\Seeders\ChartOfAccountsSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 
 beforeEach(function () {
-    $this->seed(RoleSeeder::class);
+    $this->seed([RoleSeeder::class, ChartOfAccountsSeeder::class]); // dispense and purchase post journals
 });
 
 function pharmUser(string $role = 'farmasi'): User

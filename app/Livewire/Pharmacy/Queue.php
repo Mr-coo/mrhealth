@@ -4,6 +4,7 @@ namespace App\Livewire\Pharmacy;
 
 use App\Actions\Pharmacy\DispensePrescription;
 use App\Enums\VisitStatus;
+use App\Livewire\Concerns\RunsActions;
 use App\Models\Prescription;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -13,6 +14,8 @@ use Livewire\Component;
 #[Title('Farmasi')]
 class Queue extends Component
 {
+    use RunsActions;
+
     private function authorizePharmacy(): void
     {
         abort_unless(auth()->user()?->hasAnyRole(['admin', 'farmasi']), 403);
@@ -27,10 +30,10 @@ class Queue extends Component
     {
         $this->authorizePharmacy();
 
-        // Validation errors (not enough stock, already dispensed) surface on the page.
-        (new DispensePrescription)->handle(Prescription::findOrFail($id), auth()->user());
-
-        session()->flash('status', 'Obat diserahkan dan stok diperbarui.');
+        // Rule failures (not enough stock, already dispensed, journal refused) surface on the page.
+        if ($this->attempt(fn () => (new DispensePrescription)->handle(Prescription::findOrFail($id), auth()->user()), 'prescription')) {
+            session()->flash('status', 'Obat diserahkan dan stok diperbarui.');
+        }
     }
 
     public function render()

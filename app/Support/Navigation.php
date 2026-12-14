@@ -23,6 +23,9 @@ class Navigation
             ['label' => 'Antrean', 'route' => 'registration.queue', 'roles' => ['admin', 'pendaftaran', 'dokter', 'perawat']],
             ['label' => 'Pemeriksaan', 'route' => 'exam.worklist', 'roles' => ['admin', 'dokter', 'perawat']],
             ['label' => 'Farmasi', 'route' => 'pharmacy.queue', 'roles' => ['admin', 'farmasi']],
+            ['label' => 'Kasir', 'route' => 'cashier.queue', 'roles' => ['admin', 'kasir']],
+            // Kasir reaches the settlements through the cashier tab row; akuntansi needs its own entry.
+            ['label' => 'Klaim BPJS', 'route' => 'cashier.bpjs-settlements', 'roles' => ['akuntansi']],
             ['label' => 'Data Master', 'route' => 'master.medicines', 'roles' => ['admin']],
         ];
     }

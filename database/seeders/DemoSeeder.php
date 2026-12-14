@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Accounting\AccountCodes;
+use App\Accounting\JournalPoster;
 use App\Models\MedicalService;
 use App\Models\Medicine;
 use App\Models\Patient;
@@ -44,6 +46,15 @@ class DemoSeeder extends Seeder
 
         foreach ($this->rows('medicines.csv') as $row) {
             Medicine::updateOrCreate(['kfa_code' => $row['kfa_code']], $row);
+        }
+
+        // Opening stock enters the ledger once, against capital, so the balance sheet balances.
+        $openingValue = (int) Medicine::all()->sum(fn (Medicine $m) => $m->stock * $m->cost_price);
+        if ($openingValue > 0) {
+            app(JournalPoster::class)->post(now()->startOfMonth(), 'Saldo awal persediaan obat', [
+                ['account' => AccountCodes::PERSEDIAAN_OBAT, 'debit' => $openingValue, 'credit' => 0],
+                ['account' => AccountCodes::MODAL, 'debit' => 0, 'credit' => $openingValue],
+            ], null, 'opening-stock');
         }
 
         $services = [
