@@ -30,7 +30,7 @@ Route::post('/logout', function () {
 })->middleware('auth')->name('logout');
 
 Route::middleware('auth')->group(function () {
-    Route::view('/dashboard', 'pages.dashboard')->name('dashboard');
+    Route::get('/dashboard', \App\Livewire\Dashboard::class)->name('dashboard');
 
     Route::middleware('role:admin|pendaftaran')->group(function () {
         Route::get('/patients/create', Patients\Form::class)->name('patients.create');
