@@ -33,6 +33,16 @@ it('demo seeder produces a balanced ledger and visits in every status', function
     expect(BpjsClaimSettlement::count())->toBeGreaterThanOrEqual(1)
         ->and(Carbon::hasTestNow())->toBeFalse();
 
+    // Stock exists before the first sale: the opening journal is not later than the earliest visit,
+    // and the inventory account never goes negative at the end of any covered month.
+    $opening = JournalEntry::where('source_key', 'opening-stock')->sole();
+    expect($opening->date->toDateString())->toBeLessThanOrEqual(Visit::min('visit_date'));
+    $reports = app(LedgerReports::class);
+    for ($day = Carbon::parse(Visit::min('visit_date')); $day->lte(today()); $day->addDay()) {
+        $row = collect($reports->trialBalance($day->copy())['rows'])->firstWhere('code', '1301');
+        expect(($row['debit'] ?? 0) - ($row['credit'] ?? 0))->toBeGreaterThanOrEqual(0);
+    }
+
     // Visits are spread over about two weeks.
     expect(Visit::min('visit_date'))->toBeLessThan(today()->subDays(10)->toDateString());
 });

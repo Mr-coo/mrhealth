@@ -6,7 +6,7 @@
     $isOpen = $invoice->status === 'open';
     $canCancel = $visit && $visit->status !== \App\Enums\VisitStatus::Batal && ! $invoice->bpjs_claim_settlement_id;
 @endphp
-<x-cashier.shell active="cashier.queue" :title="$visit ? 'Tagihan '.$invoice->number : 'Tagihan'" :description="$visit ? $visit->patient->name.' · '.$visit->poli->name.' · '.$visit->visit_date->translatedFormat('j F Y') : 'Rincian tagihan pasien.'">
+<x-cashier.shell active="cashier.queue" :title="$visit ? 'Tagihan '.$invoice->number : 'Tagihan'" :description="$visit ? $visit->patient->name.' Â· '.$visit->poli->name.' Â· '.$visit->visit_date->translatedFormat('j F Y') : 'Rincian tagihan pasien.'">
     @unless ($error)
         <x-slot:actions>
             <x-ui.button variant="secondary" :href="route('cashier.invoice.print', $invoice)">Cetak tagihan</x-ui.button>

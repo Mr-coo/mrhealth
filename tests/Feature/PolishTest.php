@@ -191,3 +191,12 @@ it('shows the SEP number on the invoice page and queue, and the deletion time wh
     Livewire::actingAs($kasir)->test(InvoiceShow::class, ['invoice' => $invoice])->assertSee('SEP dihapus 14 Desember 2026 08:30');
     Livewire::actingAs(billingUser('pendaftaran'))->test(Queue::class)->assertSee('SEP dihapus 14 Des 2026 08:30');
 });
+
+it('renders the invoice header with a proper middle dot separator', function () {
+    $visit = readyVisit();
+    $invoice = (new BuildInvoice)->handle($visit);
+    $visit->load(['patient', 'poli']);
+
+    Livewire::actingAs(billingUser('kasir'))->test(InvoiceShow::class, ['invoice' => $invoice])
+        ->assertSee($visit->patient->name.' · '.$visit->poli->name.' · 14 Desember 2026');
+});

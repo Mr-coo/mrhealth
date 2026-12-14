@@ -93,6 +93,8 @@ class CancelVisit
         if ($current === null || blank($current->no_sep) || $current->sep_deleted_at !== null || $current->status === VisitStatus::Batal) {
             return;
         }
+        // Narrow window: the status is read here, before the BPJS delete; if the visit moves on before the
+        // transaction, the refusal there leaves sep_deleted_at set on an active visit (BPJS calls stay outside the transaction, R33/R34).
         // Refused later inside the transaction, so the SEP must stay untouched.
         if ($allowedStatuses !== null && ! in_array($current->status, $allowedStatuses, true)) {
             return;

@@ -73,6 +73,8 @@ class DemoSeeder extends Seeder
     /** @var array<string, User> */
     private array $actors = [];
 
+    private Carbon $realNow;
+
     private int $counter = 0;
 
     private int $umumPointer = 0;
@@ -81,11 +83,14 @@ class DemoSeeder extends Seeder
 
     public function run(): void
     {
-        $this->seedMasterData();
-        $this->seedActivity();
+        $simulate = $this->canSimulate();
+        $this->seedMasterData($simulate);
+        if ($simulate) {
+            $this->seedActivity();
+        }
     }
 
-    private function seedMasterData(): void
+    private function seedMasterData(bool $simulate): void
     {
         $polis = [
             ['Penyakit Dalam', 'INT', 'dr. Anindya Pratama, Sp.PD', '10001'],
@@ -122,7 +127,7 @@ class DemoSeeder extends Seeder
             'phone' => '081200000001',
         ]);
 
-        $this->seedMedicines();
+        $this->seedMedicines($simulate);
 
         $services = [
             ['Konsultasi Dokter Umum', 50000, '89.03'],
@@ -148,8 +153,12 @@ class DemoSeeder extends Seeder
      * A medicine is created once with its opening stock; later runs never touch the stock again
      * (R16: stock only changes through movements). The opening stock enters the ledger once, against capital.
      */
-    private function seedMedicines(): void
+    private function seedMedicines(bool $simulate): void
     {
+        // The stock must exist before the first simulated sale: when visits follow, the opening is
+        // dated at the start of last month (the earliest visit is in it), otherwise this month.
+        $openingDate = ($simulate ? now()->subMonthNoOverflow() : now())->startOfMonth();
+
         foreach ($this->rows('medicines.csv') as $row) {
             $medicine = Medicine::firstOrCreate(['kfa_code' => $row['kfa_code']], $row);
 
@@ -161,6 +170,8 @@ class DemoSeeder extends Seeder
                     'unit_cost' => $medicine->cost_price,
                     'source_type' => Medicine::class,
                     'source_id' => $medicine->id,
+                    'created_at' => $openingDate,
+                    'updated_at' => $openingDate,
                 ]);
             }
         }
@@ -170,28 +181,38 @@ class DemoSeeder extends Seeder
 
         if ($openingValue > 0) {
             // Idempotent on source_key: a second run returns the existing entry.
-            app(JournalPoster::class)->post(now()->startOfMonth(), 'Saldo awal persediaan obat', [
+            app(JournalPoster::class)->post($openingDate->copy(), 'Saldo awal persediaan obat', [
                 ['account' => AccountCodes::PERSEDIAAN_OBAT, 'debit' => $openingValue, 'credit' => 0],
                 ['account' => AccountCodes::MODAL, 'debit' => 0, 'credit' => $openingValue],
             ], null, 'opening-stock');
         }
     }
 
-    private function seedActivity(): void
+    /** Whether to simulate clinic activity, and if so who acts. Fills $this->actors. */
+    private function canSimulate(): bool
     {
+        if (app()->isProduction()) {
+            return false; // fictional clinic activity never goes into a production database
+        }
         if (Visit::query()->exists()) {
-            return; // already simulated once
+            return false; // already simulated once
         }
 
         foreach (['pendaftaran', 'dokter', 'farmasi', 'kasir', 'akuntansi'] as $role) {
             $user = User::where('email', "{$role}@mrhealth.test")->first();
             if ($user === null) {
-                return; // no demo logins (non-local environment): nothing to act as
+                return false; // no demo logins (non-local environment): nothing to act as
             }
             $this->actors[$role] = $user;
         }
 
+        return true;
+    }
+
+    private function seedActivity(): void
+    {
         $realNow = Carbon::getTestNow();
+        $this->realNow = ($realNow ?? now())->copy();
         $queueDriver = config('queue.default');
         $demoConfig = $this->useDemoIntegrationConfig();
 
@@ -312,7 +333,9 @@ class DemoSeeder extends Seeder
     {
         $n = $this->counter++;
         $doctor = $doctors[$poli->code];
-        $at = fn (int $minutes) => Carbon::setTestNow($start->copy()->addMinutes($minutes));
+        // Never later than the real clock, so today's visits are not dated in the future.
+        $limit = $this->realNow;
+        $at = fn (int $minutes) => Carbon::setTestNow($start->copy()->addMinutes($minutes)->min($limit));
 
         $at(0);
         $this->as('pendaftaran');
