@@ -68,6 +68,11 @@ class Visit extends Model
         return $this->hasMany(VisitProcedure::class);
     }
 
+    public function satusehatSyncs(): HasMany
+    {
+        return $this->hasMany(SatuSehatSync::class);
+    }
+
     public function prescription(): HasOne
     {
         return $this->hasOne(Prescription::class);

@@ -27,6 +27,7 @@ class Navigation
             // Kasir reaches the settlements through the cashier tab row; akuntansi needs its own entry.
             ['label' => 'Klaim BPJS', 'route' => 'cashier.bpjs-settlements', 'roles' => ['akuntansi']],
             ['label' => 'Akuntansi', 'route' => 'accounting.accounts', 'roles' => ['akuntansi']],
+            ['label' => 'Integrasi', 'route' => 'integration.overview', 'roles' => ['admin']],
             ['label' => 'Data Master', 'route' => 'master.medicines', 'roles' => ['admin']],
         ];
     }

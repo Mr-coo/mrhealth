@@ -7,6 +7,7 @@ use App\Livewire\Accounting;
 use App\Livewire\Auth\Login;
 use App\Livewire\Cashier;
 use App\Livewire\Exam;
+use App\Livewire\Integration;
 use App\Livewire\Master;
 use App\Livewire\Patients;
 use App\Livewire\Pharmacy;
@@ -76,6 +77,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/balance-sheet', Accounting\BalanceSheet::class)->name('balance-sheet');
         Route::get('/periods', Accounting\Periods::class)->name('periods');
         Route::get('/print/{report}', PrintReport::class)->whereIn('report', ['ledger', 'trial-balance', 'income-statement', 'balance-sheet'])->name('print');
+    });
+
+    Route::middleware('role:admin')->prefix('integration')->name('integration.')->group(function () {
+        Route::get('/', Integration\Overview::class)->name('overview');
+        Route::get('/logs', Integration\Logs::class)->name('logs');
+        Route::get('/satusehat', Integration\SatuSehatSyncs::class)->name('satusehat');
     });
 
     Route::middleware('role:admin')->prefix('master')->name('master.')->group(function () {
