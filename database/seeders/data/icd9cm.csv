@@ -1,0 +1,72 @@
+code,name
+89.01,Interview and evaluation described as brief
+89.03,Interview and evaluation described as comprehensive
+89.7,General physical examination
+89.52,Electrocardiogram
+89.37,Vital capacity determination
+89.38,Other non-operative respiratory measurements
+93.94,Respiratory medication administered by nebulizer
+93.96,Other oxygen enrichment
+99.21,Injection of antibiotic
+99.23,Injection of steroid
+99.29,Injection or infusion of other therapeutic or prophylactic substance
+99.15,Parenteral infusion of concentrated nutritional substances
+99.18,Injection or infusion of electrolytes
+99.55,Prophylactic administration of vaccine against other diseases
+99.56,Administration of tetanus toxoid or antitoxin
+38.93,Venous catheterization not elsewhere classified
+38.99,Puncture of vein for other purposes
+87.44,Routine chest x-ray
+87.49,Other chest x-ray
+88.76,Diagnostic ultrasound of abdomen and retroperitoneum
+88.78,Diagnostic ultrasound of gravid uterus
+88.72,Diagnostic ultrasound of heart
+88.73,Diagnostic ultrasound of other sites of thorax
+88.74,Diagnostic ultrasound of digestive system
+88.75,Diagnostic ultrasound of urinary system
+86.04,Other incision with drainage of skin and subcutaneous tissue
+86.28,Nonexcisional debridement of wound infection or burn
+86.22,Excisional debridement of wound infection or burn
+86.59,Closure of skin and subcutaneous tissue of other sites
+86.3,Other local excision or destruction of lesion or tissue of skin and subcutaneous tissue
+86.01,Aspiration of skin and subcutaneous tissue
+86.11,Biopsy of skin and subcutaneous tissue
+86.27,Debridement of nail nail bed or nail fold
+86.23,Removal of nail nail bed or nail fold
+83.02,Myotomy
+83.09,Other incision of soft tissue
+79.19,Closed reduction of fracture with internal fixation of unspecified site
+93.54,Application of splint
+93.53,Application of other cast
+93.57,Application of other wound dressing
+93.56,Application of pressure dressing
+96.07,Insertion of other nasogastric tube
+96.59,Other irrigation of wound
+96.52,Irrigation of ear
+96.55,Tracheostomy toilette
+96.57,Irrigation of vascular catheter
+97.37,Removal of tracheostomy tube
+97.89,Removal of other therapeutic device
+98.12,Removal of intraluminal foreign body from nose
+98.11,Removal of intraluminal foreign body from mouth without incision
+98.13,Removal of intraluminal foreign body from pharynx
+18.02,Incision of external auditory canal
+18.09,Other incision of external ear
+21.1,Incision of nose
+23.09,Other forceps extraction of tooth
+23.01,Extraction of deciduous tooth
+23.19,Other surgical extraction of tooth
+23.11,Removal of residual root
+23.2,Restoration of tooth by filling
+23.3,Restoration of tooth by inlay
+24.0,Incision of gum or alveolar bone
+24.2,Gingivoplasty
+96.54,Dental scaling polishing and debridement
+24.7,Application of orthodontic appliance
+25.1,Excision or destruction of lesion or tissue of tongue
+27.0,Drainage of face and floor of mouth
+27.49,Other excision of mouth
+27.52,Suture of laceration of other part of mouth
+89.14,Electroencephalogram
+89.15,Other nonoperative neurologic function tests
+03.31,Spinal tap

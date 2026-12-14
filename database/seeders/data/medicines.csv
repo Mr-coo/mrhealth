@@ -1,0 +1,33 @@
+name,kfa_code,unit,sell_price,cost_price,stock,min_stock
+Paracetamol 500 mg tablet,93000101,tablet,500,300,500,100
+Ibuprofen 400 mg tablet,93000102,tablet,800,500,300,80
+Asam Mefenamat 500 mg tablet,93000103,tablet,900,550,300,80
+Natrium Diklofenak 50 mg tablet,93000104,tablet,1000,600,250,60
+Amoxicillin 500 mg kapsul,93000105,kapsul,1200,700,400,100
+Cefadroxil 500 mg kapsul,93000106,kapsul,2500,1600,200,50
+Ciprofloxacin 500 mg tablet,93000107,tablet,2200,1400,200,50
+Azithromycin 500 mg tablet,93000108,tablet,6500,4500,100,30
+Metronidazole 500 mg tablet,93000109,tablet,900,550,200,50
+Cotrimoxazole 480 mg tablet,93000110,tablet,700,400,200,50
+Cetirizine 10 mg tablet,93000111,tablet,800,450,300,60
+Loratadine 10 mg tablet,93000112,tablet,1200,700,200,50
+Chlorpheniramine Maleate 4 mg tablet,93000113,tablet,200,100,500,100
+Dexamethasone 0.5 mg tablet,93000114,tablet,300,150,500,100
+Methylprednisolone 4 mg tablet,93000115,tablet,1500,900,200,50
+Salbutamol 2 mg tablet,93000116,tablet,400,200,300,60
+Ambroxol 30 mg tablet,93000117,tablet,600,350,300,60
+Glyceryl Guaiacolate 100 mg tablet,93000118,tablet,400,200,300,60
+Omeprazole 20 mg kapsul,93000119,kapsul,1500,900,300,60
+Ranitidine 150 mg tablet,93000120,tablet,700,400,200,50
+Antasida DOEN tablet kunyah,93000121,tablet,400,200,500,100
+Domperidone 10 mg tablet,93000122,tablet,800,450,250,60
+Oralit sachet,93000123,sachet,1500,900,150,40
+Amlodipine 10 mg tablet,93000124,tablet,900,500,400,100
+Captopril 25 mg tablet,93000125,tablet,500,250,400,100
+Simvastatin 20 mg tablet,93000126,tablet,1100,650,300,60
+Metformin 500 mg tablet,93000127,tablet,600,350,500,100
+Glibenclamide 5 mg tablet,93000128,tablet,400,200,300,60
+Allopurinol 100 mg tablet,93000129,tablet,500,250,300,60
+Vitamin B Complex tablet,93000130,tablet,300,150,500,100
+Vitamin C 50 mg tablet,93000131,tablet,250,120,500,100
+Gabapentin 100 mg kapsul,93000132,kapsul,2500,1500,150,40

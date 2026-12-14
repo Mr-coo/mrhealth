@@ -1,0 +1,207 @@
+code,name
+A01.0,Typhoid fever
+A02.0,Salmonella enteritis
+A03.9,"Shigellosis, unspecified"
+A06.0,Acute amoebic dysentery
+A09,Other gastroenteritis and colitis of infectious and unspecified origin
+A15.0,"Tuberculosis of lung, confirmed by sputum microscopy with or without culture"
+A16.2,"Tuberculosis of lung, without mention of bacteriological or histological confirmation"
+A90,Dengue fever [classical dengue]
+A91,Dengue haemorrhagic fever
+A97.9,"Dengue, unspecified"
+B00.9,"Herpesviral infection, unspecified"
+B01.9,Varicella without complication
+B02.9,Zoster without complication
+B07,Viral warts
+B20,Human immunodeficiency virus [HIV] disease
+B35.0,Tinea barbae and tinea capitis
+B35.3,Tinea pedis
+B35.4,Tinea corporis
+B35.6,Tinea cruris
+B36.0,Pityriasis versicolor
+B37.0,Candidal stomatitis
+B37.3,Candidiasis of vulva and vagina
+B86,Scabies
+B80,Enterobiasis
+D50.9,"Iron deficiency anaemia, unspecified"
+D64.9,"Anaemia, unspecified"
+E03.9,"Hypothyroidism, unspecified"
+E05.9,"Thyrotoxicosis, unspecified"
+E10.9,Type 1 diabetes mellitus without complications
+E11.2,Type 2 diabetes mellitus with renal complications
+E11.4,Type 2 diabetes mellitus with neurological complications
+E11.5,Type 2 diabetes mellitus with peripheral circulatory complications
+E11.9,Type 2 diabetes mellitus without complications
+E14.9,Unspecified diabetes mellitus without complications
+E16.2,"Hypoglycaemia, unspecified"
+E66.9,"Obesity, unspecified"
+E78.0,Pure hypercholesterolaemia
+E78.2,Mixed hyperlipidaemia
+E78.5,"Hyperlipidaemia, unspecified"
+E79.0,Hyperuricaemia without signs of inflammatory arthritis and tophaceous disease
+E86,Volume depletion
+F32.9,"Depressive episode, unspecified"
+F41.0,Panic disorder [episodic paroxysmal anxiety]
+F41.1,Generalized anxiety disorder
+F41.9,"Anxiety disorder, unspecified"
+F45.0,Somatization disorder
+F51.0,Nonorganic insomnia
+G40.9,"Epilepsy, unspecified"
+G43.9,"Migraine, unspecified"
+G44.2,Tension-type headache
+G45.9,"Transient cerebral ischaemic attack, unspecified"
+G47.0,Insomnia
+G50.0,Trigeminal neuralgia
+G51.0,Bell's palsy
+G54.2,"Cervical root disorders, not elsewhere classified"
+G54.4,"Lumbosacral root disorders, not elsewhere classified"
+G56.0,Carpal tunnel syndrome
+G62.9,"Polyneuropathy, unspecified"
+G81.9,"Hemiplegia, unspecified"
+H00.0,Hordeolum and other deep inflammation of eyelid
+H10.9,"Conjunctivitis, unspecified"
+H25.9,"Senile cataract, unspecified"
+H52.1,Myopia
+H60.9,"Otitis externa, unspecified"
+H65.9,"Nonsuppurative otitis media, unspecified"
+H66.9,"Otitis media, unspecified"
+H81.1,Benign paroxysmal vertigo
+H81.9,"Disorder of vestibular function, unspecified"
+H92.0,Otalgia
+I10,Essential (primary) hypertension
+I11.9,Hypertensive heart disease without (congestive) heart failure
+I20.9,"Angina pectoris, unspecified"
+I21.9,"Acute myocardial infarction, unspecified"
+I25.1,Atherosclerotic heart disease
+I25.9,"Chronic ischaemic heart disease, unspecified"
+I48,Atrial fibrillation and flutter
+I50.0,Congestive heart failure
+I50.9,"Heart failure, unspecified"
+I63.9,"Cerebral infarction, unspecified"
+I64,"Stroke, not specified as haemorrhage or infarction"
+I83.9,Varicose veins of lower extremities without ulcer or inflammation
+I84.9,Unspecified haemorrhoids without complication
+J00,Acute nasopharyngitis [common cold]
+J01.9,"Acute sinusitis, unspecified"
+J02.9,"Acute pharyngitis, unspecified"
+J03.9,"Acute tonsillitis, unspecified"
+J04.0,Acute laryngitis
+J06.9,"Acute upper respiratory infection, unspecified"
+J11.1,"Influenza with other respiratory manifestations, virus not identified"
+J12.9,"Viral pneumonia, unspecified"
+J15.9,"Bacterial pneumonia, unspecified"
+J18.9,"Pneumonia, unspecified"
+J20.9,"Acute bronchitis, unspecified"
+J30.4,"Allergic rhinitis, unspecified"
+J31.0,Chronic rhinitis
+J32.9,"Chronic sinusitis, unspecified"
+J35.0,Chronic tonsillitis
+J40,"Bronchitis, not specified as acute or chronic"
+J42,Unspecified chronic bronchitis
+J44.9,"Chronic obstructive pulmonary disease, unspecified"
+J45.9,"Asthma, unspecified"
+J96.0,Acute respiratory failure
+K02.1,Caries of dentine
+K02.9,"Dental caries, unspecified"
+K04.0,Pulpitis
+K04.7,Periapical abscess without sinus
+K05.0,Acute gingivitis
+K05.1,Chronic gingivitis
+K05.3,Chronic periodontitis
+K08.1,Loss of teeth due to accident extraction or local periodontal disease
+K08.8,Other specified disorders of teeth and supporting structures
+K01.1,Impacted teeth
+K07.6,Temporomandibular joint disorders
+K12.0,Recurrent oral aphthae
+K13.7,Other and unspecified lesions of oral mucosa
+K21.0,Gastro-oesophageal reflux disease with oesophagitis
+K21.9,Gastro-oesophageal reflux disease without oesophagitis
+K25.9,"Gastric ulcer, unspecified as acute or chronic, without haemorrhage or perforation"
+K26.9,"Duodenal ulcer, unspecified as acute or chronic, without haemorrhage or perforation"
+K29.0,Acute haemorrhagic gastritis
+K29.7,"Gastritis, unspecified"
+K30,Functional dyspepsia
+K35.8,"Acute appendicitis, other and unspecified"
+K40.9,"Unilateral or unspecified inguinal hernia, without obstruction or gangrene"
+K52.9,"Noninfective gastroenteritis and colitis, unspecified"
+K58.9,Irritable bowel syndrome without diarrhoea
+K59.0,Constipation
+K76.0,"Fatty (change of) liver, not elsewhere classified"
+K80.2,Calculus of gallbladder without cholecystitis
+K92.2,"Gastrointestinal haemorrhage, unspecified"
+L02.9,"Cutaneous abscess, furuncle and carbuncle, unspecified"
+L03.9,"Cellulitis, unspecified"
+L08.0,Pyoderma
+L20.9,"Atopic dermatitis, unspecified"
+L23.9,"Allergic contact dermatitis, unspecified cause"
+L25.9,"Unspecified contact dermatitis, unspecified cause"
+L29.9,"Pruritus, unspecified"
+L30.9,"Dermatitis, unspecified"
+L40.0,Psoriasis vulgaris
+L50.9,"Urticaria, unspecified"
+L70.0,Acne vulgaris
+L80,Vitiligo
+M10.9,"Gout, unspecified"
+M15.9,"Polyarthrosis, unspecified"
+M17.9,"Gonarthrosis, unspecified"
+M19.9,"Arthrosis, unspecified"
+M25.5,Pain in joint
+M32.9,"Systemic lupus erythematosus, unspecified"
+M45,Ankylosing spondylitis
+M47.9,"Spondylosis, unspecified"
+M51.1,Lumbar and other intervertebral disc disorders with radiculopathy
+M54.2,Cervicalgia
+M54.4,Lumbago with sciatica
+M54.5,Low back pain
+M54.9,"Dorsalgia, unspecified"
+M62.8,Other specified disorders of muscle
+M79.1,Myalgia
+M79.6,Pain in limb
+M81.9,"Osteoporosis, unspecified"
+N10,Acute tubulointerstitial nephritis
+N18.9,"Chronic kidney disease, unspecified"
+N20.0,Calculus of kidney
+N23,Unspecified renal colic
+N30.0,Acute cystitis
+N30.9,"Cystitis, unspecified"
+N39.0,Urinary tract infection site not specified
+N40,Hyperplasia of prostate
+N41.9,"Inflammatory disease of prostate, unspecified"
+N76.0,Acute vaginitis
+N76.1,Subacute and chronic vaginitis
+N92.6,"Irregular menstruation, unspecified"
+N94.6,"Dysmenorrhoea, unspecified"
+R00.0,"Tachycardia, unspecified"
+R05,Cough
+R06.0,Dyspnoea
+R07.4,"Chest pain, unspecified"
+R10.1,Pain localized to upper abdomen
+R10.4,Other and unspecified abdominal pain
+R11,Nausea and vomiting
+R19.7,Diarrhoea unspecified
+R20.2,Paraesthesia of skin
+R42,Dizziness and giddiness
+R50.9,"Fever, unspecified"
+R51,Headache
+R52.9,"Pain, unspecified"
+R53,Malaise and fatigue
+R55,Syncope and collapse
+R60.9,"Oedema, unspecified"
+R63.0,Anorexia
+R73.9,"Hyperglycaemia, unspecified"
+S01.9,"Open wound of head, part unspecified"
+S61.9,"Open wound of wrist and hand, part unspecified"
+S81.9,"Open wound of lower leg, part unspecified"
+S93.4,Sprain and strain of ankle
+S00.9,"Superficial injury of head, part unspecified"
+T14.1,Open wound of unspecified body region
+T78.4,"Allergy, unspecified"
+T63.4,Venom of other arthropods
+Z00.0,General medical examination
+Z00.1,Routine child health examination
+Z01.2,Dental examination
+Z23,Need for immunization against single bacterial diseases
+Z27.8,Need for immunization against other combinations of infectious diseases
+Z34.9,"Supervision of normal pregnancy, unspecified"
+Z71.9,"Counselling, unspecified"
+Z76.0,Issue of repeat prescription
