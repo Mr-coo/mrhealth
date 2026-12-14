@@ -17,9 +17,6 @@ function isDark() {
 
 function apply(dark) {
     root.classList.toggle('dark', dark);
-    document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
-        button.setAttribute('aria-pressed', String(dark));
-    });
 }
 
 export function initTheme() {

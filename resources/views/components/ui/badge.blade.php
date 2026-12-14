@@ -3,6 +3,7 @@
     $tones = [
         'neutral' => 'bg-sunken text-fg border-line',
         'teal' => 'bg-tint text-on-tint border-transparent',
+        'danger' => 'bg-raised text-danger border-danger',
         'amber' => 'bg-warn-fill text-warn-text border-transparent',
     ];
 @endphp

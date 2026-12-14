@@ -9,6 +9,8 @@
         <p role="status" class="mb-4 rounded-md border border-line bg-tint px-4 py-3 text-sm text-on-tint">{{ session('status') }}</p>
     @endif
 
+    @error('visit') <p role="alert" class="mb-4 rounded-md border border-danger px-4 py-3 text-sm font-medium text-danger">{{ $message }}</p> @enderror
+
     @if ($error)
         <x-ui.state-error :message="$error" />
     @elseif ($groups->isEmpty())
@@ -36,7 +38,12 @@
                                     <td class="px-4 py-3 font-medium tabular-nums">{{ $visit->queue_code }}</td>
                                     <td class="px-4 py-3">{{ $visit->patient->name }}</td>
                                     <td class="px-4 py-3">{{ $visit->practitioner->name }}</td>
-                                    <td class="px-4 py-3"><x-ui.badge>{{ $visit->status->label() }}</x-ui.badge></td>
+                                    <td class="px-4 py-3">
+                                        <x-ui.badge>{{ $visit->status->label() }}</x-ui.badge>
+                                        @if ($visit->no_sep)
+                                            <p class="mt-1 text-xs text-muted tabular-nums">{{ $visit->sep_deleted_at ? 'SEP dihapus '.$visit->sep_deleted_at->translatedFormat('j M Y H:i') : 'SEP '.$visit->no_sep }}</p>
+                                        @endif
+                                    </td>
                                     @if ($canCancel)
                                         <td class="px-4 py-3 text-right">
                                             @if ($visit->status === \App\Enums\VisitStatus::Terdaftar && $cancellingId !== $visit->id)

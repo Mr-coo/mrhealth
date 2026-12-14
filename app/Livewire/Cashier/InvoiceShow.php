@@ -68,6 +68,12 @@ class InvoiceShow extends Component
 
         try {
             $this->invoice->refresh()->load(['items', 'payment.receiver', 'visit.patient', 'visit.poli', 'visit.practitioner', 'settlement']);
+
+            // The page header reads these; a missing row is a load failure, not a 500.
+            $visit = $this->invoice->visit;
+            if (! $visit?->patient || ! $visit->poli || ! $visit->practitioner) {
+                throw new \RuntimeException("Invoice {$this->invoice->id} has an incomplete visit.");
+            }
         } catch (\Throwable $e) {
             report($e);
             $error = 'Tagihan tidak dapat dimuat. Muat ulang halaman atau coba lagi nanti.';

@@ -1,14 +1,17 @@
 @php
-    $visit = $invoice->visit;
+    // On a load failure the relations may be missing; the header and body then stay out of the way.
+    $visit = $error ? null : $invoice->visit;
     $rp = fn (int $value) => 'Rp '.number_format($value, 0, ',', '.');
     $kinds = ['service' => 'Tindakan', 'medicine' => 'Obat', 'admin' => 'Administrasi'];
     $isOpen = $invoice->status === 'open';
-    $canCancel = $visit->status !== \App\Enums\VisitStatus::Batal && ! $invoice->bpjs_claim_settlement_id;
+    $canCancel = $visit && $visit->status !== \App\Enums\VisitStatus::Batal && ! $invoice->bpjs_claim_settlement_id;
 @endphp
-<x-cashier.shell active="cashier.queue" :title="'Tagihan '.$invoice->number" :description="$visit->patient->name.' Â· '.$visit->poli->name.' Â· '.$visit->visit_date->translatedFormat('j F Y')">
-    <x-slot:actions>
-        <x-ui.button variant="secondary" :href="route('cashier.invoice.print', $invoice)">Cetak tagihan</x-ui.button>
-    </x-slot:actions>
+<x-cashier.shell active="cashier.queue" :title="$visit ? 'Tagihan '.$invoice->number : 'Tagihan'" :description="$visit ? $visit->patient->name.' · '.$visit->poli->name.' · '.$visit->visit_date->translatedFormat('j F Y') : 'Rincian tagihan pasien.'">
+    @unless ($error)
+        <x-slot:actions>
+            <x-ui.button variant="secondary" :href="route('cashier.invoice.print', $invoice)">Cetak tagihan</x-ui.button>
+        </x-slot:actions>
+    @endunless
 
     @foreach (['invoice', 'visit', 'action'] as $key)
         @error($key) <p role="alert" class="mb-4 rounded-md border border-danger px-4 py-3 text-sm font-medium text-danger">{{ $message }}</p> @enderror
@@ -21,8 +24,11 @@
             <div><dt class="text-muted">No. RM</dt><dd class="font-medium tabular-nums">{{ $visit->patient->no_rm }}</dd></div>
             <div><dt class="text-muted">Dokter</dt><dd class="font-medium">{{ $visit->practitioner->name }}</dd></div>
             <div><dt class="text-muted">Penjamin</dt><dd class="font-medium">{{ $invoice->payer->label() }}</dd></div>
-            <div><dt class="text-muted">Status tagihan</dt><dd><x-ui.badge :tone="$isOpen ? 'neutral' : 'teal'">{{ $invoice->statusLabel() }}</x-ui.badge></dd></div>
+            <div><dt class="text-muted">Status tagihan</dt><dd><x-ui.badge :tone="$invoice->status === 'cancelled' ? 'danger' : ($isOpen ? 'neutral' : 'teal')">{{ $invoice->statusLabel() }}</x-ui.badge></dd></div>
             <div><dt class="text-muted">Status kunjungan</dt><dd class="font-medium">{{ $visit->status->label() }}</dd></div>
+            @if ($visit->no_sep)
+                <div><dt class="text-muted">SEP BPJS</dt><dd class="font-medium tabular-nums">{{ $visit->sep_deleted_at ? 'SEP dihapus '.$visit->sep_deleted_at->translatedFormat('j F Y H:i') : $visit->no_sep }}</dd></div>
+            @endif
         </dl>
 
         <div class="mb-6 max-w-3xl">

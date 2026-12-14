@@ -20,10 +20,12 @@
                 Menu
             </button>
         </div>
-        <nav id="navigasi-utama" aria-label="Navigasi utama" class="px-2 pb-3 md:block md:pb-5" :class="open ? 'block' : 'hidden md:block'">
+        <nav id="navigasi-utama" aria-label="Navigasi utama" x-cloak class="px-2 pb-3 md:block md:pb-5" :class="open ? 'block' : 'hidden md:block'">
+            @php($navItems = \App\Support\Navigation::itemsFor(auth()->user()))
+            @php($activeRoute = \App\Support\Navigation::activeRoute($navItems))
             <ul class="space-y-1">
-                @foreach (\App\Support\Navigation::itemsFor(auth()->user()) as $item)
-                    @php($active = request()->routeIs($item['route']))
+                @foreach ($navItems as $item)
+                    @php($active = $item['route'] === $activeRoute)
                     <li>
                         <a href="{{ route($item['route']) }}"
                            @if ($active) aria-current="page" @endif
@@ -38,13 +40,13 @@
 
     <div class="min-w-0 flex-1">
         <header class="flex items-center justify-end gap-2 border-b border-line bg-raised px-4 py-2 md:px-8">
-            <button type="button" data-theme-toggle aria-label="Ganti tema" aria-pressed="false"
+            <button type="button" data-theme-toggle
                     class="inline-flex min-h-11 items-center gap-1 rounded-md border border-line px-3 text-sm font-medium hover:bg-sunken">
-                <span>Tema:</span>
+                <span>Ganti tema:</span>
                 <span class="dark:hidden">Terang</span>
                 <span class="hidden dark:inline">Gelap</span>
             </button>
-            <details class="relative">
+            <details class="relative" x-data @keydown.escape="$el.open = false" @click.outside="$el.open = false">
                 <summary class="flex min-h-11 list-none items-center rounded-md border border-line px-3 text-sm font-medium hover:bg-sunken [&::-webkit-details-marker]:hidden">
                     {{ auth()->user()->name }}
                 </summary>
