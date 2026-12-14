@@ -30,8 +30,14 @@ class Form extends Component
 
     public string $phone = '';
 
+    private function authorizeAccess(): void
+    {
+        abort_unless(auth()->user()?->hasAnyRole(['admin', 'pendaftaran']), 403);
+    }
+
     public function mount(?Patient $patient = null): void
     {
+        $this->authorizeAccess();
         if ($patient?->exists) {
             $this->patient = $patient;
             $this->fill($patient->only(['nik', 'no_bpjs', 'name', 'address', 'phone']));
@@ -75,14 +81,30 @@ class Form extends Component
 
     public function save()
     {
+        $this->authorizeAccess();
+
         $data = $this->validate();
         $data['no_bpjs'] = $data['no_bpjs'] ?: null;
 
-        if ($this->patient) {
-            $this->patient->update($data);
-            $saved = $this->patient;
-        } else {
-            $saved = $this->createWithRetry($data);
+        try {
+            if ($this->patient) {
+                $this->patient->update($data);
+                $saved = $this->patient;
+            } else {
+                $saved = $this->createWithRetry($data);
+            }
+        } catch (UniqueConstraintViolationException $e) {
+            // Another save took the value between validation and insert.
+            $message = (string) ($e->errorInfo[2] ?? '');
+            if (str_contains($message, 'nik')) {
+                $this->addError('nik', 'NIK sudah terdaftar pada pasien lain.');
+            } elseif (str_contains($message, 'no_bpjs')) {
+                $this->addError('no_bpjs', 'Nomor BPJS sudah terdaftar pada pasien lain.');
+            } else {
+                $this->addError('nik', 'Nomor rekam medis bentrok dengan pasien lain. Simpan ulang.');
+            }
+
+            return null;
         }
 
         session()->flash('status', 'Data pasien disimpan.');
@@ -96,7 +118,7 @@ class Form extends Component
         try {
             return Patient::create($data);
         } catch (UniqueConstraintViolationException $e) {
-            if (! str_contains($e->getMessage(), 'no_rm')) {
+            if (! str_contains((string) ($e->errorInfo[2] ?? ''), 'no_rm')) {
                 throw $e;
             }
 

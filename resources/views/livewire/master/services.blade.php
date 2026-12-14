@@ -1,4 +1,4 @@
-<x-master.shell title="Layanan" description="Tindakan dan tarifnya dalam rupiah." noun="layanan"
+<x-master.shell active="master.services" title="Layanan" description="Tindakan dan tarifnya dalam rupiah." noun="layanan"
                 :rows="$rows" :error="$error" :show-form="$showForm" :q="$q" search-label="Cari layanan atau kode ICD-9-CM">
     <x-slot:form>
         <x-ui.input label="Nama layanan" name="form.name" wire:model="form.name" id="f-name" />

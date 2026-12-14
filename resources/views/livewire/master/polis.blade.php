@@ -1,4 +1,4 @@
-<x-master.shell title="Poli" description="Poliklinik dan kode yang dipakai untuk BPJS dan SatuSehat." noun="poli"
+<x-master.shell active="master.polis" title="Poli" description="Poliklinik dan kode yang dipakai untuk BPJS dan SatuSehat." noun="poli"
                 :rows="$rows" :error="$error" :show-form="$showForm" :q="$q" search-label="Cari nama atau kode poli">
     <x-slot:form>
         <x-ui.input label="Nama poli" name="form.name" wire:model="form.name" id="f-name" />

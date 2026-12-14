@@ -148,3 +148,25 @@ it('shows the patient detail with an empty visit history', function () {
 
     $this->get(route('patients.show', $patient))->assertOk()->assertSee($patient->no_rm)->assertSee('Belum ada kunjungan');
 });
+
+it('turns an insert-time nik collision into a validation message', function () {
+    actingAsRole('pendaftaran');
+    Patient::creating(function () {
+        Patient::withoutEvents(fn () => Patient::factory()->create(['nik' => '9901020304050607', 'no_rm' => 'RM-000900']));
+    });
+
+    fillForm(Livewire::test(Form::class), validPatientInput())
+        ->call('save')
+        ->assertHasErrors(['nik'])
+        ->assertSee('NIK sudah terdaftar');
+});
+
+it('rejects patient form saves from a role without access', function () {
+    actingAsRole('pendaftaran');
+    $component = fillForm(Livewire::test(Form::class), validPatientInput());
+
+    actingAsRole('dokter');
+    $component->call('save')->assertForbidden();
+
+    expect(Patient::count())->toBe(0);
+});

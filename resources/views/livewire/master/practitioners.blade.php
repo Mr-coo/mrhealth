@@ -1,4 +1,4 @@
-<x-master.shell title="Tenaga medis" description="Dokter dan tenaga medis beserta poli dan nomor SIP." noun="tenaga medis"
+<x-master.shell active="master.practitioners" title="Tenaga medis" description="Dokter dan tenaga medis beserta poli dan nomor SIP." noun="tenaga medis"
                 :rows="$rows" :error="$error" :show-form="$showForm" :q="$q" search-label="Cari nama, NIK, atau SIP">
     <x-slot:form>
         <x-ui.input label="Nama" name="form.name" wire:model="form.name" id="f-name" />

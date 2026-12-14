@@ -51,7 +51,7 @@ it('rejects a duplicate kfa code and a negative price', function () {
 
     Livewire::test(Medicines::class)
         ->call('create')
-        ->set('form', ['name' => 'Obat X', 'kfa_code' => '93000001', 'unit' => 'tablet', 'sell_price' => -1, 'cost_price' => 100, 'stock' => 0, 'min_stock' => 0])
+        ->set('form', ['name' => 'Obat X', 'kfa_code' => '93000001', 'unit' => 'tablet', 'sell_price' => -1, 'cost_price' => 100, 'min_stock' => 0])
         ->call('save')
         ->assertHasErrors(['form.kfa_code' => 'unique', 'form.sell_price' => 'min']);
 });
@@ -86,4 +86,57 @@ it('marks low stock medicines', function () {
     Medicine::factory()->create(['stock' => 3, 'min_stock' => 10]);
 
     Livewire::test(Medicines::class)->assertSee('Menipis');
+});
+
+it('creates medicines with zero stock and never lets the form change stock', function () {
+    loginAs('admin');
+
+    Livewire::test(Medicines::class)->call('create')
+        ->set('form', ['name' => 'Obat Baru', 'kfa_code' => '93111111', 'unit' => 'tablet', 'sell_price' => 1000, 'cost_price' => 500, 'min_stock' => 5, 'stock' => 999])
+        ->call('save')->assertHasNoErrors();
+    $medicine = Medicine::where('kfa_code', '93111111')->first();
+    expect($medicine->stock)->toBe(0);
+
+    $medicine->update(['stock' => 40]);
+    Livewire::test(Medicines::class)->call('edit', $medicine->id)
+        ->assertSee('Stok saat ini')
+        ->set('form.stock', 1)->set('form.min_stock', 9)->call('save')->assertHasNoErrors();
+    expect($medicine->fresh()->stock)->toBe(40)->and($medicine->fresh()->min_stock)->toBe(9);
+});
+
+it('each master page links to the other three', function () {
+    loginAs('admin');
+    $routes = ['master.medicines', 'master.services', 'master.practitioners', 'master.polis'];
+
+    foreach ($routes as $current) {
+        $response = $this->get(route($current))->assertOk();
+        foreach ($routes as $other) {
+            $response->assertSee('href="'.route($other).'"', false);
+        }
+        $response->assertSee('aria-current="page"', false);
+    }
+});
+
+it('rejects master saves from a non-admin through the livewire endpoint', function () {
+    loginAs('admin');
+    $component = Livewire::test(Polis::class)->call('create')
+        ->set('form.name', 'X')->set('form.code', 'XXX')->set('form.bpjs_code', 'XXX');
+
+    loginAs('farmasi');
+    $component->call('save')->assertForbidden();
+
+    expect(Poli::where('code', 'XXX')->exists())->toBeFalse();
+    Livewire::test(Polis::class)->assertForbidden();
+});
+
+it('turns an insert-time unique collision into a field error', function () {
+    loginAs('admin');
+    // Simulate a concurrent insert landing after validation but before our insert.
+    Poli::creating(function () {
+        Poli::withoutEvents(fn () => Poli::factory()->create(['code' => 'RAC', 'bpjs_code' => 'RAC']));
+    });
+
+    Livewire::test(Polis::class)->call('create')
+        ->set('form.name', 'Race')->set('form.code', 'RAC')->set('form.bpjs_code', 'RAC')
+        ->call('save')->assertHasErrors(['form.code']);
 });

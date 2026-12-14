@@ -5,6 +5,7 @@ namespace App\Livewire\Master;
 use App\Livewire\Concerns\LoadsPage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -56,8 +57,15 @@ abstract class CrudComponent extends Component
         return [];
     }
 
+    /** Route middleware only guards the first GET; Livewire update calls need their own check. */
+    protected function authorizeAdmin(): void
+    {
+        abort_unless(auth()->user()?->hasRole('admin'), 403);
+    }
+
     public function mount(): void
     {
+        $this->authorizeAdmin();
         $this->form = $this->defaults();
     }
 
@@ -68,6 +76,7 @@ abstract class CrudComponent extends Component
 
     public function create(): void
     {
+        $this->authorizeAdmin();
         $this->resetErrorBag();
         $this->editingId = null;
         $this->form = $this->defaults();
@@ -76,6 +85,7 @@ abstract class CrudComponent extends Component
 
     public function edit(int $id): void
     {
+        $this->authorizeAdmin();
         $this->resetErrorBag();
         $record = $this->model()::findOrFail($id);
         $this->editingId = $id;
@@ -92,6 +102,8 @@ abstract class CrudComponent extends Component
 
     public function save(): void
     {
+        $this->authorizeAdmin();
+
         $rules = [];
         foreach ($this->fieldRules($this->editingId) as $field => $rule) {
             $rules['form.'.$field] = $rule;
@@ -103,12 +115,28 @@ abstract class CrudComponent extends Component
 
         $data = $this->validate($rules, $messages)['form'];
 
-        $this->editingId
-            ? $this->model()::findOrFail($this->editingId)->update($data)
-            : $this->model()::create($data);
+        try {
+            $this->editingId
+                ? $this->model()::findOrFail($this->editingId)->update($data)
+                : $this->model()::create($data);
+        } catch (UniqueConstraintViolationException $e) {
+            // A concurrent save won the unique index after validation passed.
+            $field = collect(array_keys($this->defaults()))
+                ->first(fn ($f) => str_contains($this->constraintText($e), $f));
+            $key = $field ? 'form.'.$field : 'form';
+            $this->addError($key, $this->fieldMessages()[$field.'.unique'] ?? 'Data bentrok dengan data yang baru disimpan pengguna lain. Muat ulang lalu coba lagi.');
+
+            return;
+        }
 
         session()->flash('status', 'Data disimpan.');
         $this->cancel();
+    }
+
+    /** Driver text naming the violated index; getMessage() also holds the SQL, which names every column. */
+    private function constraintText(UniqueConstraintViolationException $e): string
+    {
+        return (string) ($e->errorInfo[2] ?? '');
     }
 
     public function render()

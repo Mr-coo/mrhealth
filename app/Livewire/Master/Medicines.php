@@ -20,7 +20,7 @@ class Medicines extends CrudComponent
 
     protected function defaults(): array
     {
-        return ['name' => '', 'kfa_code' => '', 'unit' => '', 'sell_price' => 0, 'cost_price' => 0, 'stock' => 0, 'min_stock' => 0];
+        return ['name' => '', 'kfa_code' => '', 'unit' => '', 'sell_price' => 0, 'cost_price' => 0, 'min_stock' => 0];
     }
 
     protected function fieldRules(?int $ignoreId): array
@@ -31,7 +31,6 @@ class Medicines extends CrudComponent
             'unit' => ['required', 'string', 'max:30'],
             'sell_price' => ['required', 'integer', 'min:0'],
             'cost_price' => ['required', 'integer', 'min:0'],
-            'stock' => ['required', 'integer', 'min:0'],
             'min_stock' => ['required', 'integer', 'min:0'],
         ];
     }
@@ -49,13 +48,16 @@ class Medicines extends CrudComponent
             'cost_price.required' => 'Harga pokok wajib diisi.',
             'cost_price.integer' => 'Harga pokok harus berupa bilangan bulat rupiah.',
             'cost_price.min' => 'Harga pokok tidak boleh negatif.',
-            'stock.required' => 'Stok wajib diisi.',
-            'stock.integer' => 'Stok harus berupa bilangan bulat.',
-            'stock.min' => 'Stok tidak boleh negatif.',
             'min_stock.required' => 'Stok minimum wajib diisi.',
             'min_stock.integer' => 'Stok minimum harus berupa bilangan bulat.',
             'min_stock.min' => 'Stok minimum tidak boleh negatif.',
         ];
+    }
+
+    protected function extraViewData(): array
+    {
+        // Stock is a ledger fed by purchases and dispensing, so the form only displays it.
+        return ['currentStock' => $this->editingId ? Medicine::whereKey($this->editingId)->value('stock') : null];
     }
 
     protected function viewName(): string
