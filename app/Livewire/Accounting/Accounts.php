@@ -2,11 +2,14 @@
 
 namespace App\Livewire\Accounting;
 
+use App\Accounting\AccountCodes;
 use App\Accounting\Reports\LedgerReports;
 use App\Livewire\Concerns\ParsesReportDates;
+use App\Livewire\Concerns\RunsActions;
 use App\Models\Account;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
+use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 
 #[Layout('components.layouts.app')]
@@ -14,6 +17,13 @@ use Livewire\Component;
 class Accounts extends Component
 {
     use ParsesReportDates;
+    use RunsActions;
+
+    /** @return array<int, string> codes the automatic journals post to */
+    public static function systemCodes(): array
+    {
+        return array_values((new \ReflectionClass(AccountCodes::class))->getConstants());
+    }
 
     public function mount(): void
     {
@@ -26,7 +36,14 @@ class Accounts extends Component
         $this->authorizeAccounting();
 
         $account = Account::findOrFail($id);
-        $account->update(['is_active' => ! $account->is_active]);
+
+        $this->attempt(function () use ($account) {
+            // Automatic journals post to these accounts; deactivating one would break billing and pharmacy.
+            if ($account->is_active && in_array($account->code, self::systemCodes(), true)) {
+                throw ValidationException::withMessages(['account' => 'Akun sistem tidak dapat dinonaktifkan.']);
+            }
+            $account->update(['is_active' => ! $account->is_active]);
+        }, 'account');
     }
 
     public function render(LedgerReports $reports)
@@ -43,6 +60,6 @@ class Accounts extends Component
             $error = 'Data tidak dapat dimuat. Muat ulang halaman atau coba lagi nanti.';
         }
 
-        return view('livewire.accounting.accounts', compact('accounts', 'balances', 'error'));
+        return view('livewire.accounting.accounts', ['accounts' => $accounts, 'balances' => $balances, 'error' => $error, 'systemCodes' => self::systemCodes()]);
     }
 }

@@ -116,12 +116,46 @@ it('periods screen closes a month and shows the refusal for the running month', 
     expect(app(PeriodCloser::class)->isClosed(Carbon::parse('2026-11-15')))->toBeTrue();
 });
 
-it('accounts screen toggles active but has no way to delete or change code', function () {
-    $account = Account::where('code', AccountCodes::BEBAN_OPERASIONAL)->first();
+it('accounts screen refuses to deactivate a system account', function () {
+    $kas = Account::where('code', AccountCodes::KAS)->first();
 
-    Livewire::actingAs($this->akun)->test(Accounts::class)->assertSee('Beban Operasional')->call('toggle', $account->id);
+    Livewire::actingAs($this->akun)->test(Accounts::class)->call('toggle', $kas->id)->assertSee('Akun sistem tidak dapat dinonaktifkan.');
 
+    expect($kas->fresh()->is_active)->toBeTrue();
+});
+
+it('accounts screen toggles a non-system account', function () {
+    $account = Account::create(['code' => '5301', 'name' => 'Beban Lain', 'type' => 'expense', 'is_active' => true]);
+
+    Livewire::actingAs($this->akun)->test(Accounts::class)->call('toggle', $account->id);
     expect($account->fresh()->is_active)->toBeFalse();
+
+    Livewire::actingAs($this->akun)->test(Accounts::class)->call('toggle', $account->id);
+    expect($account->fresh()->is_active)->toBeTrue();
+});
+
+it('revoked role gets 403 on every mutating accounting action', function () {
+    $entry = app(JournalPoster::class)->post(Carbon::parse('2026-12-10'), 'Bayar listrik', [
+        ['account' => AccountCodes::BEBAN_OPERASIONAL, 'debit' => 50000],
+        ['account' => AccountCodes::KAS, 'credit' => 50000],
+    ]);
+    $account = Account::create(['code' => '5301', 'name' => 'Beban Lain', 'type' => 'expense', 'is_active' => true]);
+
+    $user = billingUser('akuntansi');
+    $accounts = Livewire::actingAs($user)->test(Accounts::class);
+    $journals = Livewire::actingAs($user)->test(Journals::class);
+    $periods = Livewire::actingAs($user)->test(Periods::class);
+    $form = Livewire::actingAs($user)->test(JournalForm::class)->set('description', 'x')->set('lines', manualLines());
+    $user->syncRoles(['farmasi']);
+
+    $accounts->call('toggle', $account->id)->assertForbidden();
+    $journals->call('reverse', $entry->id)->assertForbidden();
+    $periods->call('close', 2026, 11)->assertForbidden();
+    $form->call('save')->assertForbidden();
+
+    expect($account->fresh()->is_active)->toBeTrue()
+        ->and(JournalEntry::count())->toBe(1)
+        ->and(app(PeriodCloser::class)->isClosed(Carbon::parse('2026-11-15')))->toBeFalse();
 });
 
 it('only admin and akuntansi reach the accounting screens', function () {
