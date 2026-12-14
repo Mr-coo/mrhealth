@@ -310,5 +310,5 @@ it('blocks unauthorized users from every cashier component and action', function
 
 it('shows Kasir to kasir and Klaim BPJS to akuntansi', function () {
     expect(array_column(Navigation::itemsFor(billingUser('kasir')), 'label'))->toBe(['Dasbor', 'Kasir']);
-    expect(array_column(Navigation::itemsFor(billingUser('akuntansi')), 'label'))->toBe(['Dasbor', 'Klaim BPJS']);
+    expect(array_column(Navigation::itemsFor(billingUser('akuntansi')), 'label'))->toBe(['Dasbor', 'Klaim BPJS', 'Akuntansi']);
 });
