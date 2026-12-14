@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Accounting\PrintReport;
 use App\Http\Controllers\Mock\BpjsMockController;
+use App\Http\Controllers\Mock\SatuSehatMockController;
 use App\Livewire\Accounting;
 use App\Livewire\Auth\Login;
 use App\Livewire\Cashier;
@@ -92,4 +93,10 @@ if (config('bpjs.mode') === 'mock' || app()->environment(['local', 'testing'])) 
         ->where('path', '.*')->name('mock.bpjs.vclaim');
     Route::match(['GET', 'POST', 'PUT', 'DELETE'], '/mock/bpjs/antrean/{path}', BpjsMockController::class)
         ->where('path', '.*')->name('mock.bpjs.antrean');
+}
+
+// Mock SatuSehat server, same rules as the BPJS mock above.
+if (config('satusehat.mode') === 'mock' || app()->environment(['local', 'testing'])) {
+    Route::match(['GET', 'POST'], '/mock/satusehat/{path}', SatuSehatMockController::class)
+        ->where('path', '.*')->name('mock.satusehat');
 }

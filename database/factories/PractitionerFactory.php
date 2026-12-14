@@ -13,7 +13,8 @@ class PractitionerFactory extends Factory
     {
         return [
             'name' => 'dr. '.fake('id_ID')->name(),
-            'nik' => '99'.fake()->unique()->numerify('##############'),
+            // Mock SatuSehat treats NIK ending 0000 as unknown, so never generate that (as PatientFactory).
+            'nik' => '99'.fake()->unique()->numerify('#############').fake()->randomElement(range(1, 9)),
             'sip' => 'SIP/'.fake()->numerify('####').'/DEMO',
             'poli_id' => Poli::factory(),
             'bpjs_dpjp_code' => fake()->numerify('#####'),

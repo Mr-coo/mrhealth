@@ -32,6 +32,8 @@
         <env name="BPJS_SECRET" value="s3cr3t"/>
         <env name="BPJS_USER_KEY" value="testkey"/>
         <env name="SATUSEHAT_ORGANIZATION_ID" value="100000001"/>
+        <env name="SATUSEHAT_CLIENT_ID" value="test-client"/>
+        <env name="SATUSEHAT_CLIENT_SECRET" value="test-secret"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

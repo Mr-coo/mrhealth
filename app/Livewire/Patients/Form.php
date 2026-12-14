@@ -3,6 +3,8 @@
 namespace App\Livewire\Patients;
 
 use App\Enums\Gender;
+use App\Integrations\SatuSehat\IhsLookup;
+use App\Livewire\Concerns\LooksUpIhs;
 use App\Models\Patient;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Validation\Rule;
@@ -14,6 +16,8 @@ use Livewire\Component;
 #[Title('Formulir pasien')]
 class Form extends Component
 {
+    use LooksUpIhs;
+
     public ?Patient $patient = null;
 
     public string $nik = '';
@@ -30,6 +34,8 @@ class Form extends Component
 
     public string $phone = '';
 
+    public ?string $ihs_number = null;
+
     private function authorizeAccess(): void
     {
         abort_unless(auth()->user()?->hasAnyRole(['admin', 'pendaftaran']), 403);
@@ -40,7 +46,7 @@ class Form extends Component
         $this->authorizeAccess();
         if ($patient?->exists) {
             $this->patient = $patient;
-            $this->fill($patient->only(['nik', 'no_bpjs', 'name', 'address', 'phone']));
+            $this->fill($patient->only(['nik', 'no_bpjs', 'name', 'address', 'phone', 'ihs_number']));
             $this->gender = $patient->gender->value;
             $this->birth_date = $patient->birth_date->format('Y-m-d');
         }
@@ -56,6 +62,7 @@ class Form extends Component
             'birth_date' => ['required', 'date', 'before_or_equal:today'],
             'address' => ['required', 'string', 'max:255'],
             'phone' => ['required', 'string', 'max:20', 'regex:/^[0-9+]+$/'],
+            'ihs_number' => ['nullable', 'string', 'max:255'],
         ];
     }
 
@@ -85,6 +92,7 @@ class Form extends Component
 
         $data = $this->validate();
         $data['no_bpjs'] = $data['no_bpjs'] ?: null;
+        $data['ihs_number'] = $data['ihs_number'] ?: null;
 
         try {
             if ($this->patient) {
@@ -110,6 +118,18 @@ class Form extends Component
         session()->flash('status', 'Data pasien disimpan.');
 
         return $this->redirect(route('patients.show', $saved), navigate: false);
+    }
+
+    /** "Cari IHS": fill the SatuSehat IHS number from the NIK typed in the form. */
+    public function lookupIhs(IhsLookup $lookup): void
+    {
+        $this->authorizeAccess();
+        $this->validateOnly('nik');
+
+        $ihs = $this->searchIhs(fn () => $lookup->patientByNik($this->nik));
+        if ($ihs !== null) {
+            $this->ihs_number = $ihs;
+        }
     }
 
     /** no_rm is assigned from max+1, so two concurrent saves can collide; retry once. */

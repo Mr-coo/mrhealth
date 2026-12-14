@@ -4,9 +4,11 @@ namespace App\Actions\Clinic;
 
 use App\Enums\VisitStatus;
 use App\Integrations\Bpjs\AntreanReporter;
+use App\Jobs\SyncVisitToSatuSehat;
 use App\Models\User;
 use App\Models\Visit;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 class FinishExam
@@ -39,6 +41,18 @@ class FinishExam
             if ($hasItems) {
                 AntreanReporter::task($fresh, 6); // the prescription now waits at the pharmacy
             }
+
+            // Send the encounter to SatuSehat once the exam is committed. The job records API
+            // failures itself; the catch covers a queue that cannot accept the job (or, with the
+            // sync driver, a network failure while running it), which must not turn the already
+            // finished exam into an error for the doctor.
+            DB::afterCommit(function () use ($fresh) {
+                try {
+                    SyncVisitToSatuSehat::dispatch($fresh);
+                } catch (\Throwable $e) {
+                    Log::warning('SatuSehat sync dispatch failed for visit '.$fresh->id.': '.$e->getMessage());
+                }
+            });
 
             return $fresh;
         });

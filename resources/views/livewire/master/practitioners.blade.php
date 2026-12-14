@@ -13,7 +13,20 @@
             </x-ui.select>
             <x-ui.input label="Kode DPJP BPJS (opsional)" name="form.bpjs_dpjp_code" wire:model="form.bpjs_dpjp_code" id="f-dpjp" />
         </div>
-        <x-ui.input label="Nomor IHS SatuSehat (opsional)" name="form.ihs_number" wire:model="form.ihs_number" id="f-ihs" />
+        <div>
+            <x-ui.input label="Nomor IHS SatuSehat (opsional)" name="form.ihs_number" wire:model="form.ihs_number" id="f-ihs" autocomplete="off" hint="Cari IHS mengisi nomor ini dari SatuSehat berdasarkan NIK." />
+            <div class="mt-2">
+                <x-ui.button variant="secondary" wire:click="lookupIhs" wire:loading.attr="disabled" wire:target="lookupIhs">
+                    <span wire:loading.remove wire:target="lookupIhs">Cari IHS</span>
+                    <span wire:loading wire:target="lookupIhs">Mencari</span>
+                </x-ui.button>
+                @if ($ihsStatus)
+                    <p role="status" class="mt-2 text-sm text-fg">{{ $ihsStatus }}</p>
+                @elseif ($ihsError)
+                    <p role="alert" class="mt-2 text-sm font-medium text-danger">{{ $ihsError }}</p>
+                @endif
+            </div>
+        </div>
     </x-slot:form>
 
     <thead class="border-b border-line bg-sunken">
