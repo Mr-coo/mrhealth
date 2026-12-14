@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Accounting\PrintReport;
+use App\Http\Controllers\Mock\BpjsMockController;
 use App\Livewire\Accounting;
 use App\Livewire\Auth\Login;
 use App\Livewire\Cashier;
@@ -83,3 +84,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/polis', Master\Polis::class)->name('polis');
     });
 });
+
+// Mock BPJS server: mimics an external API, so no auth; CSRF is skipped for mock/* in bootstrap/app.php.
+// Never registered in live mode outside local/testing.
+if (config('bpjs.mode') === 'mock' || app()->environment(['local', 'testing'])) {
+    Route::match(['GET', 'POST', 'PUT', 'DELETE'], '/mock/bpjs/vclaim/{path}', BpjsMockController::class)
+        ->where('path', '.*')->name('mock.bpjs.vclaim');
+    Route::match(['GET', 'POST', 'PUT', 'DELETE'], '/mock/bpjs/antrean/{path}', BpjsMockController::class)
+        ->where('path', '.*')->name('mock.bpjs.antrean');
+}

@@ -28,6 +28,7 @@ class Visit extends Model
             'exam_started_at' => 'datetime',
             'exam_finished_at' => 'datetime',
             'cancelled_at' => 'datetime',
+            'sep_created_at' => 'datetime',
         ];
     }
 

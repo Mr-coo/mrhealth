@@ -14,6 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
         ]);
+        // The mock integration servers are called like external APIs, without a session token.
+        $middleware->validateCsrfTokens(except: ['mock/*']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
