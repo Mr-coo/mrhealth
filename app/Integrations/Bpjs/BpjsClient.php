@@ -89,40 +89,36 @@ class BpjsClient
         $started = hrtime(true);
         $httpResponse = null;
         $result = null;
+        $envelope = null;
         $error = null;
 
         try {
             $httpResponse = $this->http($headers)->send($method, $url, $body === null ? [] : ['json' => $body]);
-            $result = $this->parse($httpResponse, $timestamp);
+            [$result, $envelope] = $this->parse($httpResponse, $timestamp);
+
+            return $result;
         } catch (ConnectionException $e) {
-            $error = new BpjsException('BPJS tidak dapat dihubungi', previous: $e);
-        } catch (BpjsException $e) {
-            $error = $e;
+            throw $error = new BpjsException('BPJS tidak dapat dihubungi', previous: $e);
+        } catch (\Throwable $e) {
+            throw $error = $e;
+        } finally {
+            // Runs on success and on any failure, so every call leaves a log row.
+            IntegrationLog::create([
+                'service' => $this->service,
+                'method' => $method,
+                'url' => $url,
+                'status_code' => $httpResponse?->status(),
+                'duration_ms' => (int) ((hrtime(true) - $started) / 1_000_000),
+                // Signature and user key are credentials: never stored.
+                'request' => [
+                    'headers' => array_diff_key($headers, ['X-signature' => true, 'user_key' => true]),
+                    'body' => $body,
+                ],
+                'response' => $envelope !== null ? json_encode($envelope) : $httpResponse?->body(),
+                'ok' => $result?->ok() ?? false,
+                'error' => $error?->getMessage() ?? ($result?->ok() ? null : "{$result?->code}: {$result?->message}"),
+            ]);
         }
-
-        IntegrationLog::create([
-            'service' => $this->service,
-            'method' => $method,
-            'url' => $url,
-            'status_code' => $httpResponse?->status(),
-            'duration_ms' => (int) ((hrtime(true) - $started) / 1_000_000),
-            // Signature and user key are credentials: never stored.
-            'request' => [
-                'headers' => array_diff_key($headers, ['X-signature' => true, 'user_key' => true]),
-                'body' => $body,
-            ],
-            'response' => $result
-                ? json_encode(['metaData' => ['code' => $result->code, 'message' => $result->message], 'response' => $result->data])
-                : $httpResponse?->body(),
-            'ok' => $result?->ok() ?? false,
-            'error' => $error?->getMessage() ?? ($result->ok() ? null : "{$result->code}: {$result->message}"),
-        ]);
-
-        if ($error) {
-            throw $error;
-        }
-
-        return $result;
     }
 
     private function http(array $headers): PendingRequest
@@ -138,29 +134,36 @@ class BpjsClient
         return $http;
     }
 
-    private function parse(Response $httpResponse, string $timestamp): BpjsResponse
+    /**
+     * Read the BPJS envelope and decrypt its "response" field.
+     *
+     * @return array{0: BpjsResponse, 1: array} the response, and the envelope as
+     *                                           received with "response" decrypted (for the log)
+     */
+    private function parse(Response $httpResponse, string $timestamp): array
     {
-        $json = $httpResponse->json();
+        $envelope = $httpResponse->json();
 
         // VClaim uses "metaData" with a string code; Antrean RS uses "metadata" with an int code.
-        $meta = is_array($json) ? ($json['metaData'] ?? $json['metadata'] ?? null) : null;
+        $meta = is_array($envelope) ? ($envelope['metaData'] ?? $envelope['metadata'] ?? null) : null;
         if (! is_array($meta) || ! isset($meta['code'])) {
             throw BpjsException::unreadable("HTTP {$httpResponse->status()}");
         }
 
         $data = null;
-        $payload = $json['response'] ?? null;
+        $payload = $envelope['response'] ?? null;
         if (is_string($payload) && $payload !== '') {
             $decoded = json_decode(BpjsCrypto::decrypt($payload, $this->consId, $this->secret, $timestamp), true);
             if (json_last_error() !== JSON_ERROR_NONE) {
                 throw BpjsException::unreadable('JSON');
             }
+            $envelope['response'] = $decoded;
             // Some endpoints (e.g. SEP delete) return a bare value such as the SEP number.
             $data = is_array($decoded) ? $decoded : ['value' => $decoded];
         } elseif (is_array($payload)) {
             $data = $payload;
         }
 
-        return new BpjsResponse((string) $meta['code'], (string) ($meta['message'] ?? ''), $data);
+        return [new BpjsResponse((string) $meta['code'], (string) ($meta['message'] ?? ''), $data), $envelope];
     }
 }

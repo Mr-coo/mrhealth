@@ -140,6 +140,7 @@ it('every call writes an integration log without secrets', function () {
         ->and($logs[0]->ok)->toBeTrue()
         ->and($logs[0]->duration_ms)->toBeGreaterThanOrEqual(0)
         ->and($logs[0]->request['headers']['X-cons-id'])->toBe('1234')
+        ->and(json_decode($logs[0]->response, true)['metaData'])->toBe(['code' => '200', 'message' => 'OK'])
         ->and(json_decode($logs[0]->response, true)['response']['peserta']['statusPeserta']['keterangan'])->toBe('AKTIF')
         ->and($logs[1]->ok)->toBeFalse()
         ->and($logs[1]->error)->toContain('Status Kepesertaan Tidak Aktif')
@@ -264,4 +265,102 @@ it('mock controller route rejects a bad signature', function () {
         'X-timestamp' => '1700000000',
         'X-signature' => 'bogus',
     ])->assertOk()->assertJsonPath('metadata.code', 401);
+});
+
+it('logs an unexpected failure before rethrowing it', function () {
+    app()->instance(BpjsMockResponder::class, new class extends BpjsMockResponder
+    {
+        public function respond(RequestInterface $request): ResponseInterface
+        {
+            throw new RuntimeException('responder exploded');
+        }
+    });
+
+    expect(fn () => app(VClaimService::class)->rujukan('0999P0011226P000123'))
+        ->toThrow(RuntimeException::class, 'responder exploded');
+
+    $log = IntegrationLog::sole();
+    expect($log->ok)->toBeFalse()
+        ->and($log->error)->toBe('responder exploded')
+        ->and($log->url)->toEndWith('Rujukan/0999P0011226P000123');
+});
+
+it('logs the Antrean envelope with its int metadata code', function () {
+    app(AntreanService::class)->updateTask(bpjsVisit(), 4);
+
+    expect(json_decode(IntegrationLog::sole()->response, true))
+        ->toBe(['metadata' => ['code' => 200, 'message' => 'Ok.']]);
+});
+
+it('antrean business error comes back as a failed response', function () {
+    $res = app(AntreanService::class)->updateTask(bpjsVisit(), 42);
+
+    expect($res->ok())->toBeFalse()
+        ->and($res->code)->toBe('201')
+        ->and($res->message)->toBe('TaskId tidak valid')
+        ->and(IntegrationLog::sole()->ok)->toBeFalse();
+});
+
+it('put sends a signed JSON body', function () {
+    $spy = spyResponder();
+
+    $res = BpjsClient::for(IntegrationService::BpjsVclaim)->put('SEP/2.0/update', ['request' => ['t_sep' => ['noSep' => 'X']]]);
+
+    $sent = $spy->requests[0];
+    expect($sent->getMethod())->toBe('PUT')
+        ->and(json_decode((string) $sent->getBody(), true))->toBe(['request' => ['t_sep' => ['noSep' => 'X']]])
+        ->and($sent->getHeaderLine('X-signature'))->not->toBeEmpty()
+        ->and($res->code)->toBe('404')
+        ->and(IntegrationLog::sole()->method)->toBe('PUT');
+});
+
+it('shares one VClaimService per request so insertSep reuses the referral lookup', function () {
+    $visit = bpjsVisit();
+
+    app(VClaimService::class)->rujukan($visit->no_rujukan);
+    app(VClaimService::class)->insertSep($visit);
+
+    expect(IntegrationLog::where('url', 'like', '%Rujukan/%')->count())->toBe(1);
+});
+
+it('rujukan fixture carries the participant and the poli of a known referral', function () {
+    $visit = bpjsVisit();
+
+    $known = app(VClaimService::class)->rujukan('0999P0011226P000123')->data['rujukan'];
+    $unknown = app(VClaimService::class)->rujukan('0999P0011226P000999')->data['rujukan'];
+
+    expect($known['peserta'])->toMatchArray([
+        'noKartu' => '0001234567890',
+        'nama' => strtoupper($visit->patient->name),
+        'nik' => $visit->patient->nik,
+    ])
+        ->and($known['poliRujukan'])->toBe(['kode' => 'INT', 'nama' => 'Penyakit Dalam'])
+        ->and($unknown['peserta']['nama'])->toBe('PESERTA DEMO')
+        ->and($unknown['poliRujukan']['kode'])->toBe('INT');
+});
+
+function signedMockHeaders(): array
+{
+    $timestamp = (string) now()->utc()->timestamp;
+
+    return [
+        'X-cons-id' => (string) config('bpjs.cons_id'),
+        'X-timestamp' => $timestamp,
+        'X-signature' => BpjsCrypto::signature((string) config('bpjs.cons_id'), (string) config('bpjs.secret'), $timestamp),
+        'user_key' => 'testkey',
+    ];
+}
+
+it('mock routes are not served when the BPJS credentials are blank', function () {
+    config(['bpjs.cons_id' => '', 'bpjs.secret' => '']);
+
+    $this->getJson('/mock/bpjs/vclaim/Peserta/nokartu/0001234567890/tglSEP/2026-12-14', signedMockHeaders())
+        ->assertNotFound();
+});
+
+it('mock routes are not served outside local and testing', function () {
+    $this->app['env'] = 'production';
+
+    $this->getJson('/mock/bpjs/vclaim/Peserta/nokartu/0001234567890/tglSEP/2026-12-14', signedMockHeaders())
+        ->assertNotFound();
 });

@@ -51,9 +51,14 @@ class BpjsCrypto
     {
         [$key, $iv] = self::keyAndIv($consId, $secret, $timestamp);
 
+        // 1. LZ-String compressToEncodedURIComponent (undone by decrypt step 3).
         $compressed = LZString::compressToEncodedURIComponent($json);
 
-        return base64_encode(openssl_encrypt($compressed, 'AES-256-CBC', $key, OPENSSL_RAW_DATA, $iv));
+        // 2. AES-256-CBC with the same key and IV derived from the request's timestamp.
+        $cipher = openssl_encrypt($compressed, 'AES-256-CBC', $key, OPENSSL_RAW_DATA, $iv);
+
+        // 3. base64, the form BPJS puts in the "response" field.
+        return base64_encode($cipher);
     }
 
     /**

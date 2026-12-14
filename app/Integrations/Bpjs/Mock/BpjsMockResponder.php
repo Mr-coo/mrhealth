@@ -4,6 +4,8 @@ namespace App\Integrations\Bpjs\Mock;
 
 use App\Integrations\Bpjs\BpjsCrypto;
 use App\Models\Patient;
+use App\Models\Poli;
+use App\Models\Visit;
 use GuzzleHttp\Psr7\Response;
 use Illuminate\Support\Carbon;
 use Psr\Http\Message\RequestInterface;
@@ -16,7 +18,7 @@ use Psr\Http\Message\ResponseInterface;
  * BPJS does, using the same config('bpjs') credentials and the request's
  * X-timestamp. Fixtures: card numbers ending 9 are inactive, referral numbers
  * starting X do not exist. Participant names come from the local patients
- * table when the card or NIK is known, so the demo stays consistent.
+ * table when the card, NIK or referral is known, so the demo stays consistent.
  */
 class BpjsMockResponder
 {
@@ -90,11 +92,23 @@ class BpjsMockResponder
             return $this->reply('vclaim', '201', 'Data rujukan tidak ditemukan');
         }
 
+        // A referral already used by a visit belongs to that visit's patient and poli;
+        // otherwise the participant is fictional and the poli is the first one set up.
+        $visit = Visit::with(['patient', 'poli'])->where('no_rujukan', $noRujukan)->latest('id')->first();
+        $patient = $visit?->patient;
+        $poli = $visit?->poli ?? Poli::orderBy('id')->first();
+
         return $this->reply('vclaim', '200', 'OK', ['rujukan' => [
             'diagnosa' => self::DIAGNOSES[crc32($noRujukan) % count(self::DIAGNOSES)],
             'keluhan' => '',
             'noKunjungan' => $noRujukan,
             'pelayanan' => ['kode' => '2', 'nama' => 'Rawat Jalan'],
+            'peserta' => [
+                'noKartu' => $patient?->no_bpjs,
+                'nama' => strtoupper($patient?->name ?? 'PESERTA DEMO'),
+                'nik' => $patient?->nik,
+            ],
+            'poliRujukan' => ['kode' => $poli?->bpjs_code ?? 'INT', 'nama' => $poli?->name ?? 'Penyakit Dalam'],
             'provPerujuk' => self::PROVIDER,
             'tglKunjungan' => today()->subDays(7)->format('Y-m-d'),
         ]], $timestamp);
