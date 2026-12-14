@@ -23,6 +23,22 @@
                         </div>
                         <x-ui.button variant="secondary" wire:click="clearPatient">Ganti</x-ui.button>
                     </div>
+                    <div class="mt-2">
+                        <x-ui.button variant="secondary" wire:click="checkEligibility" wire:loading.attr="disabled" wire:target="checkEligibility">
+                            <span wire:loading.remove wire:target="checkEligibility">Cek Kepesertaan</span>
+                            <span wire:loading wire:target="checkEligibility">Memeriksa</span>
+                        </x-ui.button>
+                        @if ($eligibility)
+                            <dl role="status" class="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-md border border-line bg-tint p-3 text-sm text-on-tint">
+                                <dt>Nama peserta</dt><dd class="font-medium">{{ $eligibility['nama'] }}</dd>
+                                <dt>No. kartu</dt><dd class="tabular-nums">{{ $eligibility['kartu'] }}</dd>
+                                <dt>Hak kelas</dt><dd class="font-medium">{{ $eligibility['kelas'] }}</dd>
+                                <dt>Status</dt><dd class="font-medium">{{ $eligibility['status'] }}</dd>
+                            </dl>
+                        @elseif ($eligibilityError)
+                            <p role="alert" class="mt-2 text-sm font-medium text-danger">{{ $eligibilityError }}</p>
+                        @endif
+                    </div>
                 @else
                     <x-ui.input label="Cari pasien" name="q" type="search" wire:model.live.debounce.300ms="q" placeholder="Nama, NIK, No. RM, atau No. BPJS" autocomplete="off" />
                     <div wire:loading.delay wire:target="q" class="mt-2"><x-ui.state-loading label="Mencari pasien" /></div>

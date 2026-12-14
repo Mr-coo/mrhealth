@@ -111,13 +111,13 @@ it('bpjs payer requires rujukan number', function () {
         expect($e->errors())->toHaveKey('no_rujukan');
     }
 
-    expect(registerVisitFor($patient, $this->int, $this->intDoc, Payer::Bpjs, 'RJK-1')->no_rujukan)->toBe('RJK-1');
+    expect(registerVisitFor($patient, $this->int, $this->intDoc, Payer::Bpjs, 'RJK1')->no_rujukan)->toBe('RJK1');
 });
 
 it('bpjs payer requires the patient to have a bpjs number', function () {
     $patient = Patient::factory()->create(['no_bpjs' => null]);
 
-    expect(fn () => registerVisitFor($patient, $this->int, $this->intDoc, Payer::Bpjs, 'RJK-1'))
+    expect(fn () => registerVisitFor($patient, $this->int, $this->intDoc, Payer::Bpjs, 'RJK1'))
         ->toThrow(ValidationException::class);
 });
 

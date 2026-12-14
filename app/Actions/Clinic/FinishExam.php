@@ -3,6 +3,7 @@
 namespace App\Actions\Clinic;
 
 use App\Enums\VisitStatus;
+use App\Integrations\Bpjs\AntreanReporter;
 use App\Models\User;
 use App\Models\Visit;
 use Illuminate\Support\Facades\DB;
@@ -33,6 +34,11 @@ class FinishExam
                 'status' => $hasItems ? VisitStatus::Farmasi : VisitStatus::SelesaiPeriksa,
                 'exam_finished_at' => now(),
             ]);
+
+            AntreanReporter::task($fresh, 5);
+            if ($hasItems) {
+                AntreanReporter::task($fresh, 6); // the prescription now waits at the pharmacy
+            }
 
             return $fresh;
         });

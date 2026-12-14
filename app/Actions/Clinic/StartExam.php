@@ -3,6 +3,7 @@
 namespace App\Actions\Clinic;
 
 use App\Enums\VisitStatus;
+use App\Integrations\Bpjs\AntreanReporter;
 use App\Models\User;
 use App\Models\Visit;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +22,7 @@ class StartExam
             }
 
             $fresh->update(['status' => VisitStatus::Diperiksa, 'exam_started_at' => now()]);
+            AntreanReporter::task($fresh, 4);
 
             return $fresh;
         });

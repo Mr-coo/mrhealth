@@ -4,6 +4,8 @@ namespace App\Livewire\Registration;
 
 use App\Actions\Clinic\RegisterVisit;
 use App\Enums\Payer;
+use App\Integrations\Bpjs\Exceptions\BpjsException;
+use App\Integrations\Bpjs\VClaimService;
 use App\Models\Patient;
 use App\Models\Poli;
 use App\Models\Practitioner;
@@ -32,6 +34,11 @@ class Create extends Component
 
     public ?string $registeredCode = null;
 
+    /** @var array{nama: string, kelas: string, status: string, kartu: string}|null */
+    public ?array $eligibility = null;
+
+    public ?string $eligibilityError = null;
+
     private function authorizeAccess(): void
     {
         abort_unless(auth()->user()?->hasAnyRole(['admin', 'pendaftaran']), 403);
@@ -53,11 +60,52 @@ class Create extends Component
         $this->patient_id = Patient::findOrFail($id)->id;
         $this->q = '';
         $this->registeredCode = null;
+        $this->resetEligibility();
     }
 
     public function clearPatient(): void
     {
         $this->patient_id = null;
+        $this->resetEligibility();
+    }
+
+    private function resetEligibility(): void
+    {
+        $this->eligibility = null;
+        $this->eligibilityError = null;
+    }
+
+    /** Ask BPJS whether the selected patient is an active participant: by card number, else by NIK. */
+    public function checkEligibility(VClaimService $vclaim): void
+    {
+        $this->authorizeAccess();
+        $this->resetEligibility();
+
+        $patient = Patient::findOrFail($this->patient_id);
+
+        try {
+            $response = filled($patient->no_bpjs)
+                ? $vclaim->pesertaByCard($patient->no_bpjs, today())
+                : $vclaim->pesertaByNik($patient->nik, today());
+        } catch (BpjsException $e) {
+            $this->eligibilityError = $e->getMessage();
+
+            return;
+        }
+
+        $peserta = $response->data['peserta'] ?? null;
+        if (! $response->ok() || $peserta === null) {
+            $this->eligibilityError = $response->message;
+
+            return;
+        }
+
+        $this->eligibility = [
+            'nama' => $peserta['nama'],
+            'kelas' => $peserta['hakKelas']['keterangan'],
+            'status' => $peserta['statusPeserta']['keterangan'],
+            'kartu' => $peserta['noKartu'],
+        ];
     }
 
     public function register(RegisterVisit $registerVisit): void
@@ -96,6 +144,7 @@ class Create extends Component
 
         $this->registeredCode = $visit->queue_code;
         $this->reset(['patient_id', 'poli_id', 'practitioner_id', 'no_rujukan', 'q']);
+        $this->resetEligibility();
         $this->payer = 'umum';
     }
 

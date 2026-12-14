@@ -5,6 +5,7 @@ namespace App\Actions\Pharmacy;
 use App\Accounting\AutoJournal;
 use App\Enums\StockMovementType;
 use App\Enums\VisitStatus;
+use App\Integrations\Bpjs\AntreanReporter;
 use App\Models\Medicine;
 use App\Models\Prescription;
 use App\Models\StockMovement;
@@ -71,6 +72,7 @@ class DispensePrescription
             $visit->update(['status' => VisitStatus::SelesaiPeriksa]);
 
             app(AutoJournal::class)->forDispense($fresh);
+            AntreanReporter::task($visit, 7);
 
             return $fresh;
         });

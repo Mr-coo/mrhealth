@@ -5,6 +5,9 @@ namespace App\Actions\Clinic;
 use App\Accounting\JournalPoster;
 use App\Enums\StockMovementType;
 use App\Enums\VisitStatus;
+use App\Integrations\Bpjs\AntreanReporter;
+use App\Integrations\Bpjs\Exceptions\BpjsException;
+use App\Integrations\Bpjs\VClaimService;
 use App\Models\Invoice;
 use App\Models\JournalEntry;
 use App\Models\Medicine;
@@ -30,6 +33,8 @@ class CancelVisit
         if ($reason === '') {
             throw ValidationException::withMessages(['reason' => 'Alasan pembatalan wajib diisi.']);
         }
+
+        $this->deleteSep($visit, $by);
 
         return DB::transaction(function () use ($visit, $reason, $by) {
             $visit = Visit::query()->lockForUpdate()->findOrFail($visit->id);
@@ -63,8 +68,38 @@ class CancelVisit
                 'cancelled_by' => $by->id,
             ]);
 
+            AntreanReporter::task($visit, 99);
+
             return $visit;
         });
+    }
+
+    /**
+     * A BPJS visit's SEP is deleted first, outside the transaction (no BPJS call may run
+     * inside one). If BPJS refuses, the cancellation stops with BPJS's message.
+     * A visit that cannot be cancelled anyway is left alone so its SEP survives.
+     */
+    private function deleteSep(Visit $visit, User $by): void
+    {
+        $current = Visit::query()->find($visit->id);
+        if ($current === null || blank($current->no_sep) || $current->status === VisitStatus::Batal) {
+            return;
+        }
+        if (Invoice::query()->where('visit_id', $current->id)->whereNotNull('bpjs_claim_settlement_id')->exists()) {
+            return;
+        }
+
+        try {
+            $response = app(VClaimService::class)->deleteSep($current, $by->name);
+        } catch (BpjsException $e) {
+            throw ValidationException::withMessages(['visit' => $e->getMessage()]);
+        }
+        if (! $response->ok()) {
+            throw ValidationException::withMessages(['visit' => $response->message]);
+        }
+
+        // Cleared so a retry after a failed cancellation does not try to delete it twice.
+        $current->update(['no_sep' => null, 'sep_created_at' => null]);
     }
 
     /** @param  array<int, Model>  $sources */
