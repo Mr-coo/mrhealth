@@ -1,6 +1,8 @@
 <?php
 
 use App\Livewire\Auth\Login;
+use App\Livewire\Master;
+use App\Livewire\Patients;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -18,4 +20,21 @@ Route::post('/logout', function () {
 
 Route::middleware('auth')->group(function () {
     Route::view('/dashboard', 'pages.dashboard')->name('dashboard');
+
+    Route::middleware('role:admin|pendaftaran')->group(function () {
+        Route::get('/patients/create', Patients\Form::class)->name('patients.create');
+        Route::get('/patients/{patient}/edit', Patients\Form::class)->name('patients.edit');
+    });
+
+    Route::middleware('role:admin|pendaftaran|dokter|perawat')->group(function () {
+        Route::get('/patients', Patients\Index::class)->name('patients.index');
+        Route::get('/patients/{patient}', Patients\Show::class)->name('patients.show');
+    });
+
+    Route::middleware('role:admin')->prefix('master')->name('master.')->group(function () {
+        Route::get('/medicines', Master\Medicines::class)->name('medicines');
+        Route::get('/services', Master\Services::class)->name('services');
+        Route::get('/practitioners', Master\Practitioners::class)->name('practitioners');
+        Route::get('/polis', Master\Polis::class)->name('polis');
+    });
 });

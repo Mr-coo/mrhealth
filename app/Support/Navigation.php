@@ -18,6 +18,8 @@ class Navigation
     {
         return [
             ['label' => 'Dasbor', 'route' => 'dashboard', 'roles' => []],
+            ['label' => 'Pasien', 'route' => 'patients.index', 'roles' => ['admin', 'pendaftaran', 'dokter', 'perawat']],
+            ['label' => 'Data Master', 'route' => 'master.medicines', 'roles' => ['admin']],
         ];
     }
 

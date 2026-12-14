@@ -1,0 +1,111 @@
+<?php
+
+namespace App\Livewire\Patients;
+
+use App\Enums\Gender;
+use App\Models\Patient;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Validation\Rule;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
+use Livewire\Component;
+
+#[Layout('components.layouts.app')]
+#[Title('Formulir pasien')]
+class Form extends Component
+{
+    public ?Patient $patient = null;
+
+    public string $nik = '';
+
+    public ?string $no_bpjs = null;
+
+    public string $name = '';
+
+    public string $gender = 'L';
+
+    public string $birth_date = '';
+
+    public string $address = '';
+
+    public string $phone = '';
+
+    public function mount(?Patient $patient = null): void
+    {
+        if ($patient?->exists) {
+            $this->patient = $patient;
+            $this->fill($patient->only(['nik', 'no_bpjs', 'name', 'address', 'phone']));
+            $this->gender = $patient->gender->value;
+            $this->birth_date = $patient->birth_date->format('Y-m-d');
+        }
+    }
+
+    protected function rules(): array
+    {
+        return [
+            'nik' => ['required', 'digits:16', Rule::unique('patients', 'nik')->ignore($this->patient?->id)],
+            'no_bpjs' => ['nullable', 'digits:13', Rule::unique('patients', 'no_bpjs')->ignore($this->patient?->id)],
+            'name' => ['required', 'string', 'max:255'],
+            'gender' => ['required', Rule::enum(Gender::class)],
+            'birth_date' => ['required', 'date', 'before_or_equal:today'],
+            'address' => ['required', 'string', 'max:255'],
+            'phone' => ['required', 'string', 'max:20', 'regex:/^[0-9+]+$/'],
+        ];
+    }
+
+    protected function messages(): array
+    {
+        return [
+            'nik.required' => 'NIK wajib diisi.',
+            'nik.digits' => 'NIK harus 16 digit angka.',
+            'nik.unique' => 'NIK sudah terdaftar pada pasien lain.',
+            'no_bpjs.digits' => 'Nomor BPJS harus 13 digit angka.',
+            'no_bpjs.unique' => 'Nomor BPJS sudah terdaftar pada pasien lain.',
+            'name.required' => 'Nama wajib diisi.',
+            'gender.required' => 'Jenis kelamin wajib dipilih.',
+            'gender.enum' => 'Jenis kelamin tidak valid.',
+            'birth_date.required' => 'Tanggal lahir wajib diisi.',
+            'birth_date.date' => 'Tanggal lahir tidak valid.',
+            'birth_date.before_or_equal' => 'Tanggal lahir tidak boleh di masa depan.',
+            'address.required' => 'Alamat wajib diisi.',
+            'phone.required' => 'Nomor telepon wajib diisi.',
+            'phone.regex' => 'Nomor telepon hanya boleh berisi angka dan tanda +.',
+        ];
+    }
+
+    public function save()
+    {
+        $data = $this->validate();
+        $data['no_bpjs'] = $data['no_bpjs'] ?: null;
+
+        if ($this->patient) {
+            $this->patient->update($data);
+            $saved = $this->patient;
+        } else {
+            $saved = $this->createWithRetry($data);
+        }
+
+        session()->flash('status', 'Data pasien disimpan.');
+
+        return $this->redirect(route('patients.show', $saved), navigate: false);
+    }
+
+    /** no_rm is assigned from max+1, so two concurrent saves can collide; retry once. */
+    private function createWithRetry(array $data): Patient
+    {
+        try {
+            return Patient::create($data);
+        } catch (UniqueConstraintViolationException $e) {
+            if (! str_contains($e->getMessage(), 'no_rm')) {
+                throw $e;
+            }
+
+            return Patient::create($data);
+        }
+    }
+
+    public function render()
+    {
+        return view('livewire.patients.form');
+    }
+}
