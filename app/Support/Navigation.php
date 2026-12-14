@@ -22,6 +22,7 @@ class Navigation
             ['label' => 'Pendaftaran', 'route' => 'registration.create', 'roles' => ['admin', 'pendaftaran']],
             ['label' => 'Antrean', 'route' => 'registration.queue', 'roles' => ['admin', 'pendaftaran', 'dokter', 'perawat']],
             ['label' => 'Pemeriksaan', 'route' => 'exam.worklist', 'roles' => ['admin', 'dokter', 'perawat']],
+            ['label' => 'Farmasi', 'route' => 'pharmacy.queue', 'roles' => ['admin', 'farmasi']],
             ['label' => 'Data Master', 'route' => 'master.medicines', 'roles' => ['admin']],
         ];
     }

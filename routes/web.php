@@ -4,6 +4,7 @@ use App\Livewire\Auth\Login;
 use App\Livewire\Exam;
 use App\Livewire\Master;
 use App\Livewire\Patients;
+use App\Livewire\Pharmacy;
 use App\Livewire\Registration;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -39,6 +40,12 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:admin|dokter|perawat')->prefix('exam')->name('exam.')->group(function () {
         Route::get('/', Exam\Worklist::class)->name('worklist');
         Route::get('/{visit}', Exam\Form::class)->name('form');
+    });
+
+    Route::middleware('role:admin|farmasi')->prefix('pharmacy')->name('pharmacy.')->group(function () {
+        Route::get('/', Pharmacy\Queue::class)->name('queue');
+        Route::get('/purchases', Pharmacy\Purchases::class)->name('purchases');
+        Route::get('/stock', Pharmacy\Stock::class)->name('stock');
     });
 
     Route::middleware('role:admin')->prefix('master')->name('master.')->group(function () {
