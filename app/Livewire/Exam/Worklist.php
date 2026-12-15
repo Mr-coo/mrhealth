@@ -27,8 +27,13 @@ class Worklist extends Component
             $user = auth()->user();
             $query = Visit::query()
                 ->with(['patient', 'poli', 'practitioner'])
-                ->whereDate('visit_date', today())
-                ->whereIn('status', [VisitStatus::Terdaftar->value, VisitStatus::Diperiksa->value])
+                // Today's waiting and in-exam visits, plus exams left open on earlier days so a doctor can finish them.
+                ->where(fn ($q) => $q
+                    ->where(fn ($q) => $q->whereDate('visit_date', today())
+                        ->whereIn('status', [VisitStatus::Terdaftar->value, VisitStatus::Diperiksa->value]))
+                    ->orWhere(fn ($q) => $q->whereDate('visit_date', '<', today())
+                        ->where('status', VisitStatus::Diperiksa->value)))
+                ->orderBy('visit_date')
                 ->orderBy('queue_number');
 
             // A dokter only sees their own patients; perawat and admin see everyone.

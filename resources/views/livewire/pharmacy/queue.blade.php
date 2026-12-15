@@ -15,11 +15,28 @@
                             <h2 id="rx-{{ $rx->id }}-title" class="text-base font-semibold">{{ $rx->visit->patient->name }}</h2>
                             <p class="text-sm text-muted">{{ $rx->visit->queue_code }} &middot; {{ $rx->visit->poli->name }}</p>
                         </div>
-                        <x-ui.button wire:click="dispense({{ $rx->id }})" wire:loading.attr="disabled" wire:target="dispense({{ $rx->id }})">
-                            <span wire:loading.remove wire:target="dispense({{ $rx->id }})">Serahkan obat</span>
-                            <span wire:loading wire:target="dispense({{ $rx->id }})">Memproses</span>
-                        </x-ui.button>
+                        <div class="flex flex-wrap gap-2">
+                            @if ($decliningId !== $rx->id)
+                                <x-ui.button variant="secondary" wire:click="startDecline({{ $rx->id }})" :aria-label="'Obat tidak diambil, '.$rx->visit->patient->name">Obat tidak diambil</x-ui.button>
+                            @endif
+                            <x-ui.button wire:click="dispense({{ $rx->id }})" wire:loading.attr="disabled" wire:target="dispense({{ $rx->id }})">
+                                <span wire:loading.remove wire:target="dispense({{ $rx->id }})">Serahkan obat</span>
+                                <span wire:loading wire:target="dispense({{ $rx->id }})">Memproses</span>
+                            </x-ui.button>
+                        </div>
                     </div>
+                    @if ($decliningId === $rx->id)
+                        <form wire:submit="decline" novalidate class="mb-3 flex flex-wrap items-end gap-3 rounded-md bg-sunken p-3">
+                            <div class="min-w-64 flex-1">
+                                <x-ui.input label="Alasan obat tidak diambil" name="declineReason" wire:model="declineReason" id="f-decline-reason" autofocus />
+                            </div>
+                            <x-ui.button type="submit" variant="danger" wire:loading.attr="disabled" wire:target="decline">
+                                <span wire:loading.remove wire:target="decline">Tandai tidak diambil</span>
+                                <span wire:loading wire:target="decline">Memproses</span>
+                            </x-ui.button>
+                            <x-ui.button variant="secondary" wire:click="stopDecline">Tutup</x-ui.button>
+                        </form>
+                    @endif
                     <x-ui.table :caption="'Obat resep '.$rx->visit->patient->name">
                         <thead class="border-b border-line bg-sunken">
                             <tr>

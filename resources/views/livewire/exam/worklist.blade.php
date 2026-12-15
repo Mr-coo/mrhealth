@@ -4,11 +4,12 @@
     @if ($error)
         <x-ui.state-error :message="$error" />
     @elseif ($visits->isEmpty())
-        <x-ui.state-empty title="Tidak ada pasien untuk diperiksa" description="Pasien yang terdaftar hari ini dan belum selesai diperiksa muncul di sini." />
+        <x-ui.state-empty title="Tidak ada pasien untuk diperiksa" description="Pasien yang terdaftar hari ini dan belum selesai diperiksa muncul di sini, juga pemeriksaan hari sebelumnya yang belum diselesaikan." />
     @else
-        <x-ui.table caption="Daftar pemeriksaan hari ini">
+        <x-ui.table caption="Daftar pemeriksaan">
             <thead class="border-b border-line bg-sunken">
                 <tr>
+                    <th scope="col" class="px-4 py-3 font-medium">Tanggal</th>
                     <th scope="col" class="px-4 py-3 font-medium">Antrean</th>
                     <th scope="col" class="px-4 py-3 font-medium">Pasien</th>
                     <th scope="col" class="px-4 py-3 font-medium">Poli</th>
@@ -20,6 +21,10 @@
             <tbody class="divide-y divide-line">
                 @foreach ($visits as $visit)
                     <tr wire:key="v-{{ $visit->id }}">
+                        <td class="px-4 py-3 tabular-nums">
+                            {{ $visit->visit_date->translatedFormat('j M Y') }}
+                            @if ($visit->visit_date->lt(today())) <x-ui.badge tone="amber">Hari sebelumnya</x-ui.badge> @endif
+                        </td>
                         <td class="px-4 py-3 font-medium tabular-nums">{{ $visit->queue_code }}</td>
                         <td class="px-4 py-3">{{ $visit->patient->name }}</td>
                         <td class="px-4 py-3">{{ $visit->poli->name }}</td>

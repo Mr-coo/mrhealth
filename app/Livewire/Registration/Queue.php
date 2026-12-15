@@ -26,10 +26,18 @@ class Queue extends Component
         abort_unless(auth()->user()?->hasAnyRole(['admin', 'pendaftaran', 'dokter', 'perawat']), 403);
     }
 
-    /** The registration desk cancels only visits that have not reached the exam room; later stages cancel at the cashier. */
+    /** The registration desk cancels only visits that have not reached the exam room; admin can also clear stuck ones. */
     private function authorizeCancel(): void
     {
         abort_unless(auth()->user()?->hasAnyRole(['admin', 'pendaftaran']), 403);
+    }
+
+    /** @return array<int, VisitStatus> */
+    private function cancellableStatuses(): array
+    {
+        return auth()->user()->hasRole('admin')
+            ? [VisitStatus::Terdaftar, VisitStatus::Diperiksa, VisitStatus::Farmasi, VisitStatus::SelesaiPeriksa]
+            : [VisitStatus::Terdaftar];
     }
 
     public function startCancel(int $visitId): void
@@ -52,9 +60,16 @@ class Queue extends Component
 
         $visit = Visit::findOrFail($this->cancellingId);
 
+        // A visit with an invoice is cancelled at the cashier, where the invoice and payment are handled.
+        if ($visit->invoice()->exists()) {
+            $this->addError('visit', 'Kunjungan ini sudah memiliki tagihan. Batalkan dari halaman kasir.');
+
+            return;
+        }
+
         // The action re-checks the status under lock, so a visit that moved on meanwhile is refused.
         $ok = $this->attempt(
-            fn () => (new CancelVisit)->handle($visit, $this->reason, auth()->user(), allowedStatuses: [VisitStatus::Terdaftar]),
+            fn () => (new CancelVisit)->handle($visit, $this->reason, auth()->user(), allowedStatuses: $this->cancellableStatuses()),
             'reason',
         );
 
@@ -68,6 +83,8 @@ class Queue extends Component
     {
         $error = null;
         $groups = collect();
+        $earlier = collect();
+        $isAdmin = auth()->user()->hasRole('admin');
 
         try {
             $groups = Visit::query()
@@ -76,6 +93,16 @@ class Queue extends Component
                 ->orderBy('queue_number')
                 ->get()
                 ->groupBy(fn (Visit $v) => $v->poli->name);
+
+            // Visits left unfinished on earlier days (R17 active visits), so admin can close them out.
+            if ($isAdmin) {
+                $earlier = Visit::query()
+                    ->with(['patient', 'poli', 'invoice'])
+                    ->whereDate('visit_date', '<', today())
+                    ->whereNotIn('status', array_map(fn (VisitStatus $s) => $s->value, VisitStatus::closed()))
+                    ->orderBy('visit_date')->orderBy('queue_number')
+                    ->get();
+            }
         } catch (\Throwable $e) {
             report($e);
             $error = 'Data tidak dapat dimuat. Muat ulang halaman atau coba lagi nanti.';
@@ -84,7 +111,9 @@ class Queue extends Component
         return view('livewire.registration.queue', [
             'groups' => $groups->sortKeys(),
             'error' => $error,
+            'earlier' => $earlier,
             'canCancel' => auth()->user()->hasAnyRole(['admin', 'pendaftaran']),
+            'cancellable' => $this->cancellableStatuses(),
         ]);
     }
 }
