@@ -66,3 +66,9 @@ it('demo seeder is safe to run again and keeps stock tied to its movements', fun
         expect($medicine->stock)->toBe((int) StockMovement::where('medicine_id', $medicine->id)->sum('quantity'));
     }
 });
+
+it('demo seeder writes only the settings the app reads', function () {
+    $this->seed(DatabaseSeeder::class);
+
+    expect(App\Models\Setting::pluck('key')->sort()->values()->all())->toBe(['admin_fee', 'clinic_name']);
+});

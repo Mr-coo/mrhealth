@@ -26,6 +26,7 @@
         <env name="DB_CONNECTION" value="sqlite"/>
         <env name="DB_DATABASE" value=":memory:"/>
         <env name="DB_URL" value=""/>
+        <env name="MOCK_HTTP_ROUTES" value="true"/>
         <env name="BPJS_MODE" value="mock"/>
         <env name="SATUSEHAT_MODE" value="mock"/>
         <env name="BPJS_CONS_ID" value="1234"/>

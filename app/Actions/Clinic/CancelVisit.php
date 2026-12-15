@@ -79,7 +79,7 @@ class CancelVisit
             AntreanReporter::task($visit, 99);
 
             return $visit;
-        });
+        }, attempts: 3);
     }
 
     /**

@@ -426,6 +426,14 @@ it('mock satusehat routes are not served when the credentials are blank', functi
     ssTokenRequest()->assertNotFound();
 });
 
+it('mock satusehat routes are not served unless MOCK_HTTP_ROUTES is on', function () {
+    config(['integrations.mock_http_routes' => false]);
+    ssTokenRequest()->assertNotFound();
+
+    config(['integrations.mock_http_routes' => true]);
+    ssTokenRequest()->assertOk();
+});
+
 it('mock satusehat routes are not served outside local and testing', function () {
     $this->app['env'] = 'production';
 

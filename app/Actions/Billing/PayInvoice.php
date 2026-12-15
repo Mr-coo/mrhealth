@@ -44,6 +44,6 @@ class PayInvoice
             app(AutoJournal::class)->forPayment($payment);
 
             return $payment;
-        });
+        }, attempts: 3);
     }
 }

@@ -24,7 +24,7 @@ class JournalPoster
         // Safe inside an outer transaction (savepoint); the retry covers a number or source_key race.
         for ($attempt = 1; ; $attempt++) {
             try {
-                return DB::transaction(fn () => $this->write($date, $description, $lines, $source, $sourceKey));
+                return DB::transaction(fn () => $this->write($date, $description, $lines, $source, $sourceKey), attempts: 3);
             } catch (UniqueConstraintViolationException $e) {
                 if ($attempt >= 2) {
                     throw $e;
@@ -56,7 +56,7 @@ class JournalPoster
             $reversal->forceFill(['reverses_id' => $entry->id])->save();
 
             return $reversal;
-        });
+        }, attempts: 3);
     }
 
     /** The wanted date if its month is open, otherwise today. */

@@ -134,12 +134,16 @@ class RegisterVisit
             if (! $sep->ok()) {
                 throw ValidationException::withMessages(['patient_id' => $sep->message]);
             }
+            // An OK reply without a SEP number is useless: a visit with no SEP would look like an umum one.
+            if (blank($sep->data['sep']['noSep'] ?? null)) {
+                throw ValidationException::withMessages(['patient_id' => 'BPJS tidak mengembalikan nomor SEP. Coba lagi nanti.']);
+            }
         } catch (BpjsException $e) {
             throw ValidationException::withMessages(['patient_id' => $e->getMessage()]);
         }
 
         return [
-            'no_sep' => (string) ($sep->data['sep']['noSep'] ?? ''),
+            'no_sep' => (string) $sep->data['sep']['noSep'],
             'bpjs_class' => $draft->bpjs_class,
             'initial_icd10' => $draft->initial_icd10,
         ];
@@ -211,6 +215,6 @@ class RegisterVisit
                 'initial_icd10' => $bpjs['initial_icd10'] ?? null,
                 'sep_created_at' => isset($bpjs['no_sep']) ? now() : null,
             ]);
-        });
+        }, attempts: 3);
     }
 }

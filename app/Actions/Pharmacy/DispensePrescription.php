@@ -75,6 +75,6 @@ class DispensePrescription
             AntreanReporter::task($visit, 7);
 
             return $fresh;
-        });
+        }, attempts: 3);
     }
 }

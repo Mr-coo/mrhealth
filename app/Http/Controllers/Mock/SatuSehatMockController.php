@@ -18,6 +18,7 @@ class SatuSehatMockController
     {
         // Development only (R31): with blank credentials anyone could get a token and
         // look up patients, so refuse that as well.
+        abort_unless(config('integrations.mock_http_routes'), 404);
         abort_unless(app()->environment(['local', 'testing']), 404);
         abort_if(blank(config('satusehat.client_id')) || blank(config('satusehat.client_secret')), 404);
 

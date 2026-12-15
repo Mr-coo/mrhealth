@@ -17,7 +17,7 @@ class BuildInvoice
         // A number or visit_id race hits a unique index; the retry then numbers again or finds the winner's invoice.
         for ($attempt = 1; ; $attempt++) {
             try {
-                return DB::transaction(fn () => $this->build($visit));
+                return DB::transaction(fn () => $this->build($visit), attempts: 3);
             } catch (UniqueConstraintViolationException $e) {
                 if ($attempt >= 2) {
                     throw $e;

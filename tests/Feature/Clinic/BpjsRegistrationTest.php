@@ -321,3 +321,31 @@ it('registration refuses a participant whose status is not AKTIF', function () {
     }
     expect(Visit::count())->toBe(0);
 });
+
+it('an OK SEP response without a SEP number blocks registration', function () {
+    $fake = Mockery::mock(App\Integrations\Bpjs\VClaimService::class)->makePartial();
+    $fake->shouldReceive('insertSep')->andReturn(new App\Integrations\Bpjs\BpjsResponse('200', 'Sukses', ['sep' => ['noSep' => '']]));
+    app()->instance(App\Integrations\Bpjs\VClaimService::class, $fake);
+    $patient = Patient::factory()->withBpjs()->create();
+
+    try {
+        registerBpjs($patient);
+        $this->fail('expected a ValidationException');
+    } catch (ValidationException $e) {
+        expect($e->errors()['patient_id'][0])->toContain('nomor SEP');
+    }
+
+    expect(Visit::count())->toBe(0);
+});
+
+it('uses a 5 second timeout for Antrean and keeps 15 seconds for VClaim', function () {
+    $timeout = function (App\Enums\IntegrationService $service) {
+        $client = App\Integrations\Bpjs\BpjsClient::for($service);
+        $method = new ReflectionMethod($client, 'http');
+
+        return $method->invoke($client, [])->getOptions()['timeout'];
+    };
+
+    expect($timeout(App\Enums\IntegrationService::BpjsAntrean))->toBe(5)
+        ->and($timeout(App\Enums\IntegrationService::BpjsVclaim))->toBe(15);
+});

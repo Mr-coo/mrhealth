@@ -22,6 +22,7 @@ use Illuminate\Database\Seeder;
  *   SATUSEHAT_SANDBOX_LOCATION_IDS       Location ids for the same four polis, same order
  *
  * A changed NIK invalidates the stored IHS number, so it is cleared and looked up again on the next sync.
+ * A NIK that already matches is left alone, and a NIK held by another row is skipped with a warning.
  */
 class SandboxSeeder extends Seeder
 {
@@ -32,7 +33,7 @@ class SandboxSeeder extends Seeder
         $config = config('satusehat.sandbox');
 
         foreach (Patient::orderBy('id')->limit(count($config['patient_niks']))->get() as $i => $patient) {
-            $patient->update(['nik' => $config['patient_niks'][$i], 'ihs_number' => null]);
+            $this->assignNik($patient, $config['patient_niks'][$i], 'Pasien');
         }
 
         foreach (self::POLI_ORDER as $i => $code) {
@@ -46,9 +47,26 @@ class SandboxSeeder extends Seeder
             }
 
             if (isset($config['practitioner_niks'][$i])) {
-                Practitioner::where('poli_id', $poli->id)->orderBy('id')->first()
-                    ?->update(['nik' => $config['practitioner_niks'][$i], 'ihs_number' => null]);
+                if ($practitioner = Practitioner::where('poli_id', $poli->id)->orderBy('id')->first()) {
+                    $this->assignNik($practitioner, $config['practitioner_niks'][$i], 'Dokter');
+                }
             }
         }
+    }
+
+    /** Changes the NIK only when it differs and is free; only a real change clears the IHS number. */
+    private function assignNik(Patient|Practitioner $person, string $nik, string $label): void
+    {
+        if ($person->nik === $nik) {
+            return;
+        }
+
+        if (Patient::where('nik', $nik)->exists() || Practitioner::where('nik', $nik)->exists()) {
+            $this->command?->warn("{$label} {$person->name}: NIK {$nik} sudah dipakai baris lain, dilewati.");
+
+            return;
+        }
+
+        $person->update(['nik' => $nik, 'ihs_number' => null]);
     }
 }

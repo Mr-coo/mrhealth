@@ -59,6 +59,6 @@ class SettleBpjsClaim
             app(AutoJournal::class)->forClaimSettlement($settlement);
 
             return $settlement;
-        });
+        }, attempts: 3);
     }
 }

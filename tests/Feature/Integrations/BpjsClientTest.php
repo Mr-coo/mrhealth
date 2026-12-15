@@ -364,3 +364,13 @@ it('mock routes are not served outside local and testing', function () {
     $this->getJson('/mock/bpjs/vclaim/Peserta/nokartu/0001234567890/tglSEP/2026-12-14', signedMockHeaders())
         ->assertNotFound();
 });
+
+it('mock routes are not served unless MOCK_HTTP_ROUTES is on', function () {
+    $url = '/mock/bpjs/vclaim/Peserta/nokartu/0001234567890/tglSEP/2026-12-14';
+
+    config(['integrations.mock_http_routes' => false]);
+    $this->getJson($url, signedMockHeaders())->assertNotFound();
+
+    config(['integrations.mock_http_routes' => true]);
+    $this->getJson($url, signedMockHeaders())->assertOk();
+});

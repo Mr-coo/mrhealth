@@ -123,7 +123,7 @@ class BpjsClient
 
     private function http(array $headers): PendingRequest
     {
-        $http = Http::withHeaders($headers)->timeout(15);
+        $http = Http::withHeaders($headers)->timeout($this->service === IntegrationService::BpjsAntrean ? (int) config('bpjs.antrean_timeout', 5) : (int) config('bpjs.vclaim_timeout', 15));
 
         if ($this->mode === 'mock') {
             $http = $http->withOptions([

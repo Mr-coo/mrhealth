@@ -206,3 +206,26 @@ it('sandbox seeder does nothing when the env lists are empty', function () {
 
     expect($patient->fresh()->nik)->toBe($patient->nik);
 });
+
+it('sandbox seeder keeps the ihs number when the nik already matches', function () {
+    config(['satusehat.sandbox' => ['patient_niks' => ['9271060312000001'], 'practitioner_niks' => ['7209061211900001'], 'location_ids' => []]]);
+    $patient = Patient::factory()->create(['nik' => '9271060312000001', 'ihs_number' => 'P0000']);
+    $poli = Poli::factory()->create(['code' => 'INT']);
+    $doctor = Practitioner::factory()->create(['poli_id' => $poli->id, 'nik' => '7209061211900001', 'ihs_number' => 'N0000']);
+
+    $this->seed(SandboxSeeder::class);
+
+    expect($patient->fresh()->ihs_number)->toBe('P0000')->and($doctor->fresh()->ihs_number)->toBe('N0000');
+});
+
+it('sandbox seeder skips a nik that another row already holds', function () {
+    config(['satusehat.sandbox' => ['patient_niks' => ['9271060312000001', '9204014804000002'], 'practitioner_niks' => [], 'location_ids' => []]]);
+    $first = Patient::factory()->create(['nik' => '9901010101010101', 'ihs_number' => 'P1']);
+    $second = Patient::factory()->create(['nik' => '9271060312000001']); // already holds the first sandbox NIK
+
+    $this->seed(SandboxSeeder::class);
+
+    // The first patient is skipped with a warning; the second gets the next NIK on the list.
+    expect($first->fresh()->nik)->toBe('9901010101010101')->and($first->fresh()->ihs_number)->toBe('P1')
+        ->and($second->fresh()->nik)->toBe('9204014804000002');
+});

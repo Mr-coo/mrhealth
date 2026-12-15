@@ -19,6 +19,7 @@ class BpjsMockController
         // Development only: the app reaches the mock in-process, so these HTTP routes are
         // for local tools. With blank credentials anyone could forge a valid signature and
         // read patient data, so refuse that as well.
+        abort_unless(config('integrations.mock_http_routes'), 404);
         abort_unless(app()->environment(['local', 'testing']), 404);
         abort_if(blank(config('bpjs.cons_id')) || blank(config('bpjs.secret')), 404);
 

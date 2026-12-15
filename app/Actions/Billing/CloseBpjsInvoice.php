@@ -32,6 +32,6 @@ class CloseBpjsInvoice
             app(AutoJournal::class)->forBpjsInvoice($invoice);
 
             return $invoice;
-        });
+        }, attempts: 3);
     }
 }

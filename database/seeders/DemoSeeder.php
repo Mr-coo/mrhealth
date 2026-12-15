@@ -144,8 +144,6 @@ class DemoSeeder extends Seeder
         }
 
         Setting::put('clinic_name', 'Klinik Utama MrHealth');
-        Setting::put('satusehat_organization_id', 'DEMO-ORG-0001');
-        Setting::put('bpjs_ppk_code', '0000R001');
         Setting::put('admin_fee', 10000);
     }
 
