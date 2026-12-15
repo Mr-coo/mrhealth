@@ -242,11 +242,11 @@ it('bundle contains encounter, conditions, seven vital observations, procedures 
         ->and($enc['serviceProvider']['reference'])->toBe('Organization/100000001')
         ->and($enc['identifier'][0])->toBe(['system' => 'http://sys-ids.kemkes.go.id/encounter/100000001', 'value' => 'MRH20261214INT001'])
         ->and(array_column($enc['statusHistory'], 'status'))->toBe(['arrived', 'in-progress', 'finished'])
-        ->and($enc['period'])->toBe(['start' => '2026-12-14T01:50:00+00:00', 'end' => '2026-12-14T02:30:00+00:00'])
+        ->and($enc['period'])->toBe(['start' => '2026-12-14T01:50:00+07:00', 'end' => '2026-12-14T02:30:00+07:00'])
         ->and(array_column($enc['statusHistory'], 'period'))->toBe([
-            ['start' => '2026-12-14T01:50:00+00:00', 'end' => '2026-12-14T02:10:00+00:00'],
-            ['start' => '2026-12-14T02:10:00+00:00', 'end' => '2026-12-14T02:30:00+00:00'],
-            ['start' => '2026-12-14T02:30:00+00:00', 'end' => '2026-12-14T02:30:00+00:00'],
+            ['start' => '2026-12-14T01:50:00+07:00', 'end' => '2026-12-14T02:10:00+07:00'],
+            ['start' => '2026-12-14T02:10:00+07:00', 'end' => '2026-12-14T02:30:00+07:00'],
+            ['start' => '2026-12-14T02:30:00+07:00', 'end' => '2026-12-14T02:30:00+07:00'],
         ]);
 
     // Encounter.diagnosis points at exactly the Condition entries, primary diagnosis ranked first.
