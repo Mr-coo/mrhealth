@@ -62,7 +62,7 @@ class Purchases extends Component
 
         $this->validate([
             'supplier' => ['required', 'string', 'max:255'],
-            'purchased_at' => ['required', 'date'],
+            'purchased_at' => ['required', 'date', 'before_or_equal:today'],
             'payment' => ['required', 'in:cash,credit'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.medicine_id' => ['required', 'exists:medicines,id'],
@@ -72,6 +72,7 @@ class Purchases extends Component
             'supplier.required' => 'Nama pemasok wajib diisi.',
             'purchased_at.required' => 'Tanggal pembelian wajib diisi.',
             'purchased_at.date' => 'Tanggal pembelian tidak valid.',
+            'purchased_at.before_or_equal' => 'Tanggal pembelian tidak boleh di masa depan.',
             'payment.in' => 'Pilih pembayaran tunai atau kredit.',
             'items.*.medicine_id.required' => 'Pilih obat.',
             'items.*.medicine_id.exists' => 'Obat tidak ditemukan.',

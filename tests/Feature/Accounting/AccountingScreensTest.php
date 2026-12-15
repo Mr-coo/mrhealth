@@ -172,3 +172,23 @@ it('navigation shows Akuntansi to akuntansi and admin', function () {
     expect(array_column(Navigation::itemsFor($this->akun), 'label'))->toContain('Akuntansi', 'Klaim BPJS')
         ->and(array_column(Navigation::itemsFor(billingUser('kasir')), 'label'))->not->toContain('Akuntansi');
 });
+
+it('manual journal form refuses a date before the latest closed month', function () {
+    app(JournalPoster::class)->post(Carbon::parse('2026-11-10'), 'Modal', [
+        ['account' => AccountCodes::BANK, 'debit' => 100], ['account' => AccountCodes::MODAL, 'credit' => 100],
+    ]);
+    app(PeriodCloser::class)->close(2026, 11, $this->akun);
+
+    Livewire::actingAs($this->akun)->test(JournalForm::class)
+        ->set('date', '2020-01-01')->set('description', 'Mundur')->set('lines', manualLines())
+        ->call('save')->assertHasErrors(['date']);
+
+    expect(JournalEntry::count())->toBe(1);
+});
+
+it('periods screen refuses an impossible month or year', function () {
+    Livewire::actingAs($this->akun)->test(Periods::class)
+        ->call('close', 2026, 13)->assertHasErrors(['period'])
+        ->call('close', 2026, 0)->assertHasErrors(['period'])
+        ->call('close', 1800, 5)->assertHasErrors(['period']);
+});

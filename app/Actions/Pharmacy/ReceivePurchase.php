@@ -3,6 +3,7 @@
 namespace App\Actions\Pharmacy;
 
 use App\Accounting\AutoJournal;
+use App\Accounting\PeriodCloser;
 use App\Enums\StockMovementType;
 use App\Models\Medicine;
 use App\Models\Purchase;
@@ -32,6 +33,11 @@ class ReceivePurchase
                 'items.*.unit_cost' => ['required', 'integer', 'min:1'],
             ],
         )->validate();
+
+        // Stock and journal share this date, so a frozen month refuses the whole purchase.
+        if (app(PeriodCloser::class)->isClosed($date)) {
+            throw ValidationException::withMessages(['purchased_at' => sprintf('Periode %02d/%d sudah ditutup. Pilih tanggal pembelian pada periode yang masih terbuka.', $date->month, $date->year)]);
+        }
 
         return DB::transaction(function () use ($supplier, $date, $payment, $items, $by) {
             $purchase = Purchase::create([
@@ -74,6 +80,6 @@ class ReceivePurchase
             app(AutoJournal::class)->forPurchase($purchase);
 
             return $purchase;
-        });
+        }, attempts: 3);
     }
 }

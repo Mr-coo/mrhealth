@@ -11,17 +11,42 @@ use Illuminate\Validation\ValidationException;
 
 class PeriodCloser
 {
+    /** Closing a month freezes everything up to its end, so any earlier date counts as closed too. */
     public function isClosed(Carbon $date): bool
     {
-        return ClosedPeriod::where('year', $date->year)->where('month', $date->month)->exists();
+        $latest = $this->latestClosedKey();
+
+        return $latest !== null && $date->year * 12 + $date->month <= $latest;
+    }
+
+    /** First day that still accepts postings, or null when no month is closed. */
+    public function firstOpenDay(): ?Carbon
+    {
+        $latest = $this->latestClosedKey();
+
+        return $latest === null ? null : Carbon::create(intdiv($latest - 1, 12), ($latest - 1) % 12 + 1, 1)->addMonth()->startOfDay();
+    }
+
+    private function latestClosedKey(): ?int
+    {
+        $key = ClosedPeriod::query()->selectRaw('max(year * 12 + month) as k')->value('k');
+
+        return $key === null ? null : (int) $key;
     }
 
     public function close(int $year, int $month, User $by): ClosedPeriod
     {
+        if ($month < 1 || $month > 12 || $year < 2000 || $year > (int) now()->year + 1) {
+            throw ValidationException::withMessages(['period' => 'Bulan atau tahun periode tidak valid.']);
+        }
+
         return DB::transaction(function () use ($year, $month, $by) {
             $start = Carbon::create($year, $month, 1)->startOfDay();
 
-            if ($this->isClosed($start)) {
+            // Serialize concurrent closings; posting itself re-checks isClosed inside its own transaction.
+            ClosedPeriod::query()->lockForUpdate()->get();
+
+            if (ClosedPeriod::where('year', $year)->where('month', $month)->exists()) {
                 throw ValidationException::withMessages(['period' => 'Periode ini sudah ditutup.']);
             }
             // The running month is still taking transactions.
@@ -39,6 +64,6 @@ class PeriodCloser
             }
 
             return ClosedPeriod::create(['year' => $year, 'month' => $month, 'closed_by' => $by->id, 'closed_at' => now()]);
-        });
+        }, attempts: 3);
     }
 }

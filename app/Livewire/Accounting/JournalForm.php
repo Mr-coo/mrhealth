@@ -6,7 +6,7 @@ use App\Accounting\JournalPoster;
 use App\Livewire\Concerns\ParsesReportDates;
 use App\Livewire\Concerns\RunsActions;
 use App\Models\Account;
-use App\Models\ClosedPeriod;
+use App\Accounting\PeriodCloser;
 use Illuminate\Support\Carbon;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -53,12 +53,18 @@ class JournalForm extends Component
         }
     }
 
-    public function save(JournalPoster $poster)
+    public function save(JournalPoster $poster, PeriodCloser $periods)
     {
         $this->authorizeAccounting();
 
+        // Everything up to a closed month is frozen, so only dates from the first open day are valid.
+        $dateRules = ['required', 'date'];
+        if ($firstOpen = $periods->firstOpenDay()) {
+            $dateRules[] = 'after_or_equal:'.$firstOpen->toDateString();
+        }
+
         $this->validate([
-            'date' => ['required', 'date'],
+            'date' => $dateRules,
             'description' => ['required', 'string', 'max:255'],
             'lines.*.debit' => ['nullable', 'integer', 'min:0'],
             'lines.*.credit' => ['nullable', 'integer', 'min:0'],
@@ -66,6 +72,7 @@ class JournalForm extends Component
         ], [
             'date.required' => 'Tanggal wajib diisi.',
             'date.date' => 'Tanggal tidak valid.',
+            'date.after_or_equal' => 'Periode pada tanggal ini sudah ditutup. Pilih tanggal mulai :date.',
             'description.required' => 'Keterangan jurnal wajib diisi.',
             'lines.*.debit.integer' => 'Debit harus berupa bilangan bulat rupiah.',
             'lines.*.debit.min' => 'Debit tidak boleh negatif.',
@@ -107,9 +114,7 @@ class JournalForm extends Component
         $totalDebit = collect($this->lines)->sum(fn ($l) => max((int) $l['debit'], 0));
         $totalCredit = collect($this->lines)->sum(fn ($l) => max((int) $l['credit'], 0));
 
-        // Months are closed in order, so the picker starts at the month after the latest closed one.
-        $latest = ClosedPeriod::orderByDesc('year')->orderByDesc('month')->first();
-        $minDate = $latest ? Carbon::create($latest->year, $latest->month, 1)->addMonth()->toDateString() : null;
+        $minDate = app(PeriodCloser::class)->firstOpenDay()?->toDateString();
 
         return view('livewire.accounting.journal-form', [
             'accounts' => Account::where('is_active', true)->orderBy('code')->get(['code', 'name']),

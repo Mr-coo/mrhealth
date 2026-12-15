@@ -240,3 +240,30 @@ it('refuses when the same medicine on two lines exceeds stock in aggregate', fun
     expect(fn () => (new DispensePrescription)->handle($rx, pharmUser()))->toThrow(ValidationException::class);
     expect($m->fresh()->stock)->toBe(5)->and(StockMovement::count())->toBe(0)->and($rx->fresh()->status)->toBe('pending');
 });
+
+it('purchases screen refuses a purchase dated in a closed month', function () {
+    $m = Medicine::factory()->create(['stock' => 0]);
+    app(\App\Accounting\JournalPoster::class)->post(now()->subMonthNoOverflow()->startOfMonth()->addDays(2), 'Modal', [
+        ['account' => \App\Accounting\AccountCodes::BANK, 'debit' => 100], ['account' => \App\Accounting\AccountCodes::MODAL, 'credit' => 100],
+    ]);
+    $last = now()->subMonthNoOverflow();
+    app(\App\Accounting\PeriodCloser::class)->close($last->year, $last->month, pharmUser('admin'));
+
+    Livewire::actingAs(pharmUser())->test(Purchases::class)
+        ->set('supplier', 'PT Kimia Sehat')->set('purchased_at', $last->copy()->startOfMonth()->addDays(5)->toDateString())
+        ->set('items', [['medicine_id' => (string) $m->id, 'quantity' => '5', 'unit_cost' => '900']])
+        ->call('save')->assertHasErrors(['purchased_at'])->assertSee('sudah ditutup');
+
+    expect($m->fresh()->stock)->toBe(0);
+});
+
+it('purchases screen refuses a purchase dated in the future', function () {
+    $m = Medicine::factory()->create(['stock' => 0]);
+
+    Livewire::actingAs(pharmUser())->test(Purchases::class)
+        ->set('supplier', 'PT Kimia Sehat')->set('purchased_at', today()->addDay()->toDateString())
+        ->set('items', [['medicine_id' => (string) $m->id, 'quantity' => '5', 'unit_cost' => '900']])
+        ->call('save')->assertHasErrors(['purchased_at']);
+
+    expect($m->fresh()->stock)->toBe(0);
+});
