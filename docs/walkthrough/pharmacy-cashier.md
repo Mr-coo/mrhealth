@@ -23,6 +23,8 @@ Cashier: builds one invoice per visit from procedures, dispensed medicines and t
 - **One invoice per visit.** `BuildInvoice` returns the existing invoice if there is one, runs under lock and has a unique index on `visit_id`.
 - **BPJS patients pay nothing.** `CloseBpjsInvoice` moves the visit to `klaim_bpjs` and posts Dr Piutang BPJS, Cr revenue. `SettleBpjsClaim` later posts Dr Bank, Cr Piutang BPJS, and any shortfall or surplus goes to the account Selisih Klaim BPJS.
 - **Cancellation reverses, never edits.** `CancelVisit` posts a reversing entry for each journal of the prescription, invoice and payment, dated in the open period (`JournalPoster::postingDate`), and returns dispensed stock through `reversal` movements. A claim already settled cannot be cancelled.
+- **Uncollected medicine has its own exit.** `DeclinePrescription` (reason required, under lock, same status guards as dispensing) cancels the prescription and moves the visit from `farmasi` to `selesai_periksa`. No stock movement and no journal, because nothing was dispensed. `BuildInvoice` bills only dispensed medicine, so the invoice holds services and the admin fee.
+- **Cost price is the latest purchase price.** Not a moving average, so inventory value can drift after a price change (listed in the README limitations).
 - **Admin fee is a setting** (`admin_fee`, default 10000), read as an integer when the invoice is built.
 
 ## Interview questions

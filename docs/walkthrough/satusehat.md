@@ -38,7 +38,7 @@ To run against the sandbox, set `SATUSEHAT_MODE=sandbox`, `SATUSEHAT_CLIENT_ID`,
 The Condition and Observation need the Encounter id. With `urn:uuid:` references the server resolves them inside one atomic request. Separate POSTs would need the Encounter first, then partial-failure handling for the rest.
 
 **What happens when SatuSehat rejects the Bundle?**
-The job writes failed rows with the response body and ends normally. An admin sees them on the SatuSehat page and can retry, which dispatches the job again for that visit. See `SyncVisitToSatuSehat::handle` and `SatuSehatSyncs::retry`.
+The job writes failed rows with the response body and ends normally. An admin sees them on the SatuSehat page and only an admin can retry, which dispatches the job again for that visit. See `SyncVisitToSatuSehat::handle` and `SatuSehatSyncs::retry`.
 
 **Why not let the queue retry every failure?**
 A 400 about a bad code will fail identically each time, and retries would only add noise. Network errors are different and are retried.

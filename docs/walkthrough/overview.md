@@ -4,11 +4,13 @@
 
 MrHealth is a clinic information system for a Klinik Utama. A patient is registered at a poli, examined by a doctor, gets medicine at the pharmacy, pays (or is claimed to BPJS) at the cashier, and every money movement ends up in a double-entry ledger. BPJS and SatuSehat are called along the way, against in-process mocks by default.
 
-Visit status flow (`app/Enums/VisitStatus.php`): `terdaftar`, `diperiksa`, `selesai_periksa`, `farmasi`, `dibayar` or `klaim_bpjs`, and `batal` for a cancelled visit. A visit with a prescription goes `diperiksa` to `farmasi` when the exam finishes, and to `selesai_periksa` when the pharmacy dispenses; a visit without one goes straight to `selesai_periksa`. The cashier works on `selesai_periksa`.
+Visit status flow (`app/Enums/VisitStatus.php`): `terdaftar`, `diperiksa`, `selesai_periksa`, `farmasi`, `dibayar` or `klaim_bpjs`, and `batal` for a cancelled visit. A visit with a prescription goes `diperiksa` to `farmasi` when the exam finishes, and to `selesai_periksa` when the pharmacy dispenses; a visit without one goes straight to `selesai_periksa`. The cashier works on `selesai_periksa`. If the patient does not collect the medicine, the pharmacy action "Obat tidak diambil" (`DeclinePrescription`) cancels the prescription and moves `farmasi` to `selesai_periksa` with no stock movement and no journal, so only services and the admin fee are billed. Admin can cancel a visit stuck in `terdaftar`, `diperiksa`, `farmasi` or `selesai_periksa` (without an invoice) from the registration queue, which also lists unfinished visits from earlier days.
+
+The app timezone is `Asia/Jakarta` (`APP_TIMEZONE`), so "today" and stored times follow clinic time.
 
 ## Main files
 
-- `routes/web.php`: all routes, grouped by role middleware. Mock HTTP routes at the bottom, local and testing only.
+- `routes/web.php`: all routes, grouped by role middleware. Mock HTTP routes at the bottom: registered in mock mode, served only when `MOCK_HTTP_ROUTES=true`, the environment is local or testing, and the credentials are not blank.
 - `app/Support/Navigation.php`: the role list (`ROLES`) and the sidebar items, defined once.
 - `app/Actions/**`: business operations as single-purpose classes (`RegisterVisit`, `FinishExam`, `DispensePrescription`, `BuildInvoice`, `PayInvoice`, `CancelVisit`, ...). Screens call them; tests call them directly.
 - `app/Livewire/**`: one component per screen. They check the role in `mount()` and again in every mutating method.

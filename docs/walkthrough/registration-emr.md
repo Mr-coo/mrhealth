@@ -8,7 +8,7 @@ Registration creates a visit with a per-poli, per-day queue number (`INT-007`). 
 
 - `app/Actions/Clinic/RegisterVisit.php`: validation, BPJS checks, SEP, queue number, visit insert.
 - `app/Actions/Clinic/StartExam.php`, `FinishExam.php`: status changes under lock, Antrean task ids 4, 5, 6, SatuSehat dispatch.
-- `app/Actions/Clinic/CancelVisit.php`: cancellation at any stage.
+- `app/Actions/Clinic/CancelVisit.php`: cancellation at any stage. The registration queue lets pendaftaran cancel `terdaftar` visits and admin cancel `terdaftar`, `diperiksa`, `farmasi` and `selesai_periksa` visits that have no invoice, including earlier-day leftovers. The exam worklist also lists `diperiksa` visits from earlier days so a doctor can finish them.
 - `app/Livewire/Registration/Create.php`, `Queue.php`; `app/Livewire/Exam/Worklist.php`, `Form.php`; `app/Livewire/Patients/*`.
 - `app/Models/Patient.php` (record number `RM-` plus six digits), `Visit.php`, `Diagnosis.php`, `VitalSign.php`, `Prescription.php`.
 - `tests/Feature/Clinic/*`.

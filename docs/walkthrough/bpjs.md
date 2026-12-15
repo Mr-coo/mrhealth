@@ -12,7 +12,7 @@ Honest status: this has never talked to the real BPJS. Credentials go only to re
 - `app/Integrations/Bpjs/BpjsClient.php`: signs, sends, decrypts, logs.
 - `app/Integrations/Bpjs/VClaimService.php`, `AntreanService.php`: the endpoints.
 - `app/Integrations/Bpjs/AntreanReporter.php`: after-commit, log-only Antrean calls.
-- `app/Integrations/Bpjs/Mock/BpjsMockResponder.php`: the mock server; `app/Http/Controllers/Mock/BpjsMockController.php` exposes it over HTTP in local and testing.
+- `app/Integrations/Bpjs/Mock/BpjsMockResponder.php`: the mock server; `app/Http/Controllers/Mock/BpjsMockController.php` exposes it over HTTP. The routes are registered in mock mode and served only when `MOCK_HTTP_ROUTES=true`, the environment is local or testing, and the credentials are not blank (404 otherwise).
 - `app/Integrations/MockTransport.php`: the Guzzle handler.
 - `app/Actions/Clinic/RegisterVisit.php`, `CancelVisit.php`: where SEP is created and deleted.
 - `app/Models/IntegrationLog.php`, `app/Livewire/Integration/Logs.php`.

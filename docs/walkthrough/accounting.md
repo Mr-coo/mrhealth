@@ -9,7 +9,7 @@ A double-entry ledger. Journals are posted automatically by clinic documents (pa
 - `app/Accounting/JournalPoster.php`: `post()`, `reverse()`, `postingDate()`, validation.
 - `app/Accounting/AutoJournal.php`: one method per business document.
 - `app/Accounting/AccountCodes.php`: constants for the system accounts (for example `1201` Piutang BPJS Kesehatan, `5101` Harga Pokok Obat).
-- `app/Accounting/PeriodCloser.php`: month locking.
+- `app/Accounting/PeriodCloser.php`: month locking. Closing a month freezes everything up to its end: auto journals dated in a frozen month fall forward to today, manual journals and purchases dated there are refused.
 - `app/Accounting/Reports/LedgerReports.php`: all report queries.
 - `app/Livewire/Accounting/*`: accounts, journals, journal form, ledger, trial balance, income statement, balance sheet, periods; `app/Http/Controllers/Accounting/PrintReport.php` for print views.
 - `database/seeders/ChartOfAccountsSeeder.php`.
